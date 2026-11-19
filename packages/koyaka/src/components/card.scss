@@ -67,7 +67,7 @@ $card-stack-exclude: ();
     border: vars.$border-width solid hsl(var(--card-bc));
     overflow: hidden;
 
-    display: flex;
+    display: inline-flex;
     flex-direction: column;
 
     transition:

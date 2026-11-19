@@ -1,6 +1,6 @@
 {
     "framework": "solid",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "dependencies": [
         "solid-js"
     ],
@@ -18,6 +18,15 @@
             "files": [
                 "components/alert/alert.tsx",
                 "components/alert/index.ts",
+                "helpers/types.ts",
+                "helpers/utils.ts"
+            ],
+            "dependencies": []
+        },
+        "app-shell": {
+            "files": [
+                "components/app-shell/app-shell.tsx",
+                "components/app-shell/index.ts",
                 "helpers/types.ts",
                 "helpers/utils.ts"
             ],
@@ -102,6 +111,15 @@
             ],
             "dependencies": []
         },
+        "divider": {
+            "files": [
+                "components/divider/divider.tsx",
+                "components/divider/index.ts",
+                "helpers/types.ts",
+                "helpers/utils.ts"
+            ],
+            "dependencies": []
+        },
         "dock": {
             "files": [
                 "components/dock/dock.tsx",
@@ -142,6 +160,15 @@
             "files": [
                 "components/input/index.ts",
                 "components/input/input.tsx",
+                "helpers/types.ts",
+                "helpers/utils.ts"
+            ],
+            "dependencies": []
+        },
+        "kbd": {
+            "files": [
+                "components/kbd/index.ts",
+                "components/kbd/kbd.tsx",
                 "helpers/types.ts",
                 "helpers/utils.ts"
             ],
@@ -284,6 +311,22 @@
                 "helpers/types.ts",
                 "helpers/utils.ts",
                 "shared/overlayEngine.tsx"
+            ],
+            "dependencies": []
+        },
+        "sidebar": {
+            "files": [
+                "components/sidebar/index.ts",
+                "components/sidebar/sidebar.tsx",
+                "helpers/utils.ts"
+            ],
+            "dependencies": []
+        },
+        "skeleton": {
+            "files": [
+                "components/skeleton/index.ts",
+                "components/skeleton/skeleton.tsx",
+                "helpers/utils.ts"
             ],
             "dependencies": []
         },

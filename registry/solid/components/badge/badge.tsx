@@ -21,7 +21,6 @@ interface BadgeProps extends JSX.HTMLAttributes<HTMLSpanElement> {
     variant?: Variant;
     size?: Size;
     color?: Color;
-    iconOnly?: boolean;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -30,7 +29,6 @@ function Badge(props: BadgeProps) {
         "variant",
         "size",
         "color",
-        "iconOnly",
 
         "class",
         "children",
@@ -43,7 +41,6 @@ function Badge(props: BadgeProps) {
                 local.variant,
                 local.size,
                 local.color,
-                local.iconOnly && "icon-only",
                 local.class,
             )}
             {...others}

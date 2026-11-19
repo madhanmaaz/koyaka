@@ -74,7 +74,7 @@ $field-states: "info", "success", "warning", "error";
             grid-template-columns: minmax(auto, 12rem) 1fr;
             align-items: center;
 
-            :is(.input, .select, .textarea, .control, .help) {
+            :is(.input, .select, .textarea, .input-group, .help) {
                 grid-column: 2;
             }
         }
@@ -87,7 +87,7 @@ $field-states: "info", "success", "warning", "error";
                 color: hsl(var(--#{$name}));
             }
 
-            :where(.control, .input, .select, .textarea) {
+            :where(.input-group, .input, .select, .textarea) {
                 --input-bc: var(--#{$name});
             }
         }

@@ -49,7 +49,7 @@ function Avatar(props: AvatarProps) {
                 local.color,
 
                 local.class,
-                `status-${local.status}`,
+                local.status && `status-${local.status}`,
             )}
 
             {...others}

@@ -33,7 +33,7 @@ $kbd-sizes: (
 }
 
 // kbd
-.content kbd,
+.prose kbd,
 .kbd {
     @include kbd-size("md");
 
@@ -70,8 +70,18 @@ $kbd-sizes: (
     user-select: none;
     white-space: nowrap;
 
+    &.outline {
+        background: none;
+    }
+
     // sizes
     @include mixins.each-size($kbd-sizes) using ($name, $value) {
         @include kbd-size($name);
     }
+}
+
+.kbd-group {
+    display: flex;
+    align-items: center;
+    gap: fn.space(1);
 }

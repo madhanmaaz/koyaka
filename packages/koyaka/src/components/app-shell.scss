@@ -29,14 +29,83 @@
     }
 }
 
+// A `.pane-sheet` pane leaves the layout and slides in over the page, so the main
+// area keeps its full width. Placement: left (default), right, top, bottom.
+@mixin pane-sheet {
+    position: fixed;
+    z-index: fn.zindex("app-shell-header");
+    height: auto;
+
+    background-color: hsl(#{vars.$theme-bg-100});
+
+    // closed: off-screen and not focusable
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        transform var(--app-shell-speed) ease,
+        visibility 0s linear var(--app-shell-speed);
+
+    // placement: left (default)
+    inset-block: 0;
+    left: 0;
+    width: 100%;
+    max-width: var(--app-shell-sheet-w);
+    border-right: vars.$border;
+    transform: translateX(-100%);
+
+    &.right {
+        left: auto;
+        right: 0;
+        border-right: 0;
+        border-left: vars.$border;
+        transform: translateX(100%);
+    }
+
+    &.top,
+    &.bottom {
+        left: 0;
+        right: 0;
+        max-width: none;
+        max-height: 100dvh;
+        border-right: 0;
+    }
+
+    &.top {
+        inset-block: 0 auto;
+        border-bottom: vars.$border;
+        transform: translateY(-100%);
+    }
+
+    &.bottom {
+        inset-block: auto 0;
+        border-top: vars.$border;
+        transform: translateY(100%);
+    }
+
+    // open, after the placements so it wins at equal specificity
+    &.active {
+        transform: none;
+        visibility: visible;
+        pointer-events: auto;
+        transition:
+            transform var(--app-shell-speed) ease,
+            visibility 0s;
+    }
+}
+
 // Pane states:
 //   .collapsed  hidden at every screen size
-//   .active     shown below the lg breakpoint, where panes hide by default
+//   .active     open below lg, where panes are closed by default
+//
+// Pane mode below lg:
+//   (default)   the pane stays in the layout and takes space from main
+//   .pane-sheet    the pane slides in over the page (.right, .top, .bottom; left by default)
 .app-shell {
     --app-shell-header-h: 3.5rem;
     --app-shell-gap: #{fn.space(2)};
     --app-shell-speed: 300ms;
-    --app-shell-pane-w: #{fn.to-rem(256)};
+    --app-shell-pane-w: 16rem;
+    --app-shell-sheet-w: 18.75rem;
     --app-shell-pane-h: calc(
         100vh - var(--app-shell-header-h) - (var(--app-shell-gap) * 2)
     );
@@ -102,9 +171,9 @@
             @include pane-hidden;
         }
 
-        // hidden by default below lg, add .active to show it
+        // below lg a pane that stays in the layout is closed until .active
         @include mixins.breakpoint-down("lg") {
-            &:not(.active) {
+            &:not(.pane-sheet):not(.active) {
                 @include pane-hidden;
             }
         }
@@ -113,18 +182,18 @@
     &.sticky {
         height: auto;
 
-        .app-shell-header {
+        > .app-shell-header {
             position: sticky;
             top: 0;
             z-index: fn.zindex("app-shell-header");
             height: var(--app-shell-header-h);
         }
 
-        .app-shell-content {
+        > .app-shell-content {
             align-items: flex-start;
         }
 
-        .app-shell-pane {
+        > .app-shell-pane {
             position: sticky;
             top: calc(var(--app-shell-header-h) + var(--app-shell-gap));
             z-index: 1;
@@ -132,14 +201,22 @@
             height: var(--app-shell-pane-h);
         }
 
-        .app-shell-pane:not(.collapsed) {
+        > .app-shell-pane:not(.collapsed) {
             overflow-y: auto;
+        }
+    }
+
+    .app-shell-pane.pane-sheet {
+        @include mixins.breakpoint-down("lg") {
+            @include pane-sheet;
         }
     }
 
     @include mixins.reduced-motion {
         .app-shell-pane,
-        .app-shell-pane.collapsed {
+        .app-shell-pane.collapsed,
+        .app-shell-pane.pane-sheet,
+        .app-shell-pane.pane-sheet.active {
             transition: none;
         }
     }

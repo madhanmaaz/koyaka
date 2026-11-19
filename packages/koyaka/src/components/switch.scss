@@ -36,6 +36,7 @@ $switch-sizes: (
     user-select: none;
     position: relative;
     width: fit-content;
+    isolation: isolate;
 
     input {
         appearance: none;
@@ -45,13 +46,13 @@ $switch-sizes: (
         position: absolute;
         top: 0;
         left: 0;
+        z-index: 1;
 
         cursor: pointer;
     }
 
     &-control {
         position: relative;
-        z-index: -1;
 
         width: var(--switch-track-w);
         height: var(--switch-track-h);

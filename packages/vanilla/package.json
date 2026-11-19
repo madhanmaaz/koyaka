@@ -1,6 +1,6 @@
 {
     "name": "koyaka-vanilla",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Koyaka vanilla - Javascript support for koyaka.",
     "license": "MIT",
     "funding": "https://github.com/madhanmaaz/koyaka?sponsor=1",
@@ -18,6 +18,17 @@
         "license",
         "readme.md"
     ],
+    "main": "./dist/koyaka.js",
+    "module": "./dist/index.esm.js",
+    "exports": {
+        ".": {
+            "import": "./dist/index.esm.js",
+            "require": "./dist/koyaka.js"
+        },
+        "./lazy": {
+            "import": "./dist/koyaka.lazy.esm.js"
+        }
+    },
     "keywords": [
         "koyaka",
         "koyaka-ui",
