@@ -46,6 +46,10 @@ $card-stack-exclude: ();
     &-footer {
         padding: calc(#{vars.$box-size} * 2);
     }
+
+    .card {
+        width: 100%;
+    }
 }
 
 .card {

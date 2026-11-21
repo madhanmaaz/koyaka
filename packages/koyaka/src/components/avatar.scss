@@ -98,6 +98,7 @@ $avatar-statuses: (
 
         object-fit: cover;
         border-radius: inherit;
+        background-color: hsl(var(--avatar-bg));
     }
 
     // status dot: hidden until a status-* class adds `content`

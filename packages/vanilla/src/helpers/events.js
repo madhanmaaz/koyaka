@@ -1,5 +1,5 @@
 export const EVENT_VALUE_CHANGE = "koyaka:valueChange";
-export const EVENT_ACTION_CLICK = "koyaka:actionClick";
+export const EVENT_ACTION = "koyaka:action";
 export const EVENT_CONTEXT_MENU = "koyaka:contextMenu";
 
 export const addEvent = (element, eventName, handler, options) => {

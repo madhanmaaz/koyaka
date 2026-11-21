@@ -120,7 +120,7 @@ $input-sizes: (
 .input-group {
     display: inline-flex;
     align-items: center;
-    gap: var(--input-px);
+    gap: var(--input-py);
 
     :where(input, select, textarea) {
         flex: 1;

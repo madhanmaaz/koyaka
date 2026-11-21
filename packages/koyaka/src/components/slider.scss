@@ -128,6 +128,7 @@ $slider-sizes: (
     }
 
     &-thumb {
+        border: 1px solid hsl(var(--bg-100));
         position: absolute;
         top: 50%;
         transform: translate(-50%, -50%);

@@ -11,7 +11,7 @@ import {
 import {
     addEvent,
     emitEvent,
-    EVENT_ACTION_CLICK,
+    EVENT_ACTION,
     EVENT_CONTEXT_MENU,
 } from "../helpers/events.js";
 import { createCleanup } from "../helpers/cleanup.js";
@@ -192,9 +192,10 @@ export function contextMenuHandler(contextMenu) {
     );
 
     setKoyaka(contextMenu, {
-        open() {
+        open(opts = {}) {
             engine.mount();
-            engine.applyPosition();
+
+            engine.applyPosition(opts);
         },
         close() {
             engine.unmount();
@@ -277,7 +278,7 @@ export function menuHandler(menu) {
                     type: "popover",
                     element: popover,
                 };
-                return emitEvent(menu, EVENT_ACTION_CLICK, emitValue);
+                return emitEvent(menu, EVENT_ACTION, emitValue);
             }
 
             const closestCollapsible = menuAction.closest(".menu-collapsible");
@@ -287,11 +288,11 @@ export function menuHandler(menu) {
                     element: closestCollapsible,
                 };
 
-                return emitEvent(menu, EVENT_ACTION_CLICK, emitValue);
+                return emitEvent(menu, EVENT_ACTION, emitValue);
             }
 
             emitValue.menuProperties = { type: "menu", element: menu };
-            emitEvent(menu, EVENT_ACTION_CLICK, emitValue);
+            emitEvent(menu, EVENT_ACTION, emitValue);
         }),
     );
 }

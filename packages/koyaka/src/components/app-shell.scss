@@ -193,7 +193,7 @@
             align-items: flex-start;
         }
 
-        > .app-shell-pane {
+        > :where(.app-shell-content) > .app-shell-pane {
             position: sticky;
             top: calc(var(--app-shell-header-h) + var(--app-shell-gap));
             z-index: 1;
@@ -201,7 +201,7 @@
             height: var(--app-shell-pane-h);
         }
 
-        > .app-shell-pane:not(.collapsed) {
+        > :where(.app-shell-content) > .app-shell-pane:not(.collapsed) {
             overflow-y: auto;
         }
     }

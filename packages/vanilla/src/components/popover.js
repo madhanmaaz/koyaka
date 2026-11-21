@@ -3,6 +3,7 @@ import {
     classListAdd,
     classListRemove,
     querySelector,
+    setKoyaka,
 } from "../helpers/dom.js";
 import { addEvent } from "../helpers/events.js";
 import { FloatingEngine } from "../shared/floatingEngine.js";
@@ -48,4 +49,10 @@ export function popoverHandler(popover) {
             }
         }),
     );
+
+    setKoyaka(popover, {
+        open: () => engine.mount(),
+        close: () => engine.unmount(),
+        isOpen: () => engine.mounted,
+    });
 }

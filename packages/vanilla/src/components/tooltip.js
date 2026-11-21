@@ -99,8 +99,7 @@ export function tooltipHandler(tooltip) {
     onCleanup(addEvent(tooltip, "focusout", () => hide(0)));
 
     setKoyaka(tooltip, {
-        floatingEngine: engine,
-        show: () => show(0),
-        hide: () => hide(0),
+        show: (delay = 0) => show(delay),
+        hide: (delay = 0) => hide(delay),
     });
 }

@@ -165,13 +165,14 @@ function AccordionItem(props: AccordionItemProps) {
 
     const { active, disabled: accordionDisabled } = useAccordion();
     const uid = createUniqueId();
-    const isActive = () => active().includes(local.value);
+    const value = local.value ?? uid;
+    const isActive = () => active().includes(value);
     const disabled = () => accordionDisabled() || (local.disabled ?? false);
 
     return (
         <AccordionItemContext.Provider
             value={{
-                value: local.value,
+                value: value,
                 uid,
                 isActive,
                 disabled,
