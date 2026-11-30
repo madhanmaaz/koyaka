@@ -49,28 +49,28 @@ $badge-sizes: (
 .badge {
     @include badge-size("md");
 
-    --badge-bg: var(--badge-clr, #{vars.$theme-bg-300});
-    --badge-fg: var(--badge-clr-fg, #{vars.$theme-fg-alt});
-    --badge-bc: #{vars.$transparent};
+    --badge-bg: var(--badge-color, #{vars.$theme-bg-300});
+    --badge-fg: var(--badge-color-fg, #{vars.$theme-fg-alt});
+    --badge-border-color: #{vars.$transparent};
 
-    --badge-py: calc(#{vars.$ctrl-size} * var(--badge_py));
-    --badge-px: calc(#{vars.$ctrl-size} * var(--badge_px));
-    --badge-rds: calc(#{vars.$ctrl-radius} * var(--badge_rds));
-    --badge-fs: calc(1rem * var(--badge_fs));
-    --badge-gap: calc(var(--badge-px) * 0.75);
+    --badge-padding-y: calc(#{vars.$ctrl-size} * var(--badge_py));
+    --badge-padding-x: calc(#{vars.$ctrl-size} * var(--badge_px));
+    --badge-radius: calc(#{vars.$ctrl-radius} * var(--badge_rds));
+    --badge-font-size: calc(1rem * var(--badge_fs));
+    --badge-gap: calc(var(--badge-padding-x) * 0.75);
 
-    border: vars.$border-width solid hsl(var(--badge-bc));
-    background-color: hsl(var(--badge-bg));
-    border-radius: var(--badge-rds);
-    color: hsl(var(--badge-fg));
-    padding: var(--badge-py) var(--badge-px);
+    border: vars.$border-width solid var(--badge-border-color);
+    background-color: var(--badge-bg);
+    border-radius: var(--badge-radius);
+    color: var(--badge-fg);
+    padding: var(--badge-padding-y) var(--badge-padding-x);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--badge-gap);
 
-    font-size: var(--badge-fs);
+    font-size: var(--badge-font-size);
     font-weight: 500;
     white-space: nowrap;
     user-select: none;
@@ -93,25 +93,31 @@ $badge-sizes: (
     // soft and ghost-soft
     &.soft,
     &.ghost-soft:hover {
-        --badge-bg: var(--badge-clr, #{vars.$theme-fg-alt}) / 0.1;
-        --badge-fg: var(--badge-clr, #{vars.$theme-fg-alt});
-        --badge-bc: #{vars.$transparent};
+        --badge-bg: #{fn.alpha(var(--badge-color, #{vars.$theme-fg-alt}), 10%)};
+        --badge-fg: var(--badge-color, #{vars.$theme-fg-alt});
+        --badge-border-color: #{vars.$transparent};
     }
 
     // outline and ghost-outline
     &.outline,
     &.ghost-outline:hover {
         --badge-bg: #{vars.$transparent};
-        --badge-fg: var(--badge-clr, #{vars.$theme-fg-alt});
-        --badge-bc: var(--badge-clr, #{vars.$theme-fg-alt}) / 0.8;
+        --badge-fg: var(--badge-color, #{vars.$theme-fg-alt});
+        --badge-border-color: #{fn.alpha(
+                var(--badge-color, #{vars.$theme-fg-alt}),
+                80%
+            )};
     }
 
     // faded and ghost-faded
     &.faded,
     &.ghost-faded:hover {
-        --badge-bg: var(--badge-clr, #{vars.$theme-fg-alt}) / 0.1;
-        --badge-fg: var(--badge-clr, #{vars.$theme-fg-alt});
-        --badge-bc: var(--badge-clr, #{vars.$theme-fg-alt}) / 0.3;
+        --badge-bg: #{fn.alpha(var(--badge-color, #{vars.$theme-fg-alt}), 10%)};
+        --badge-fg: var(--badge-color, #{vars.$theme-fg-alt});
+        --badge-border-color: #{fn.alpha(
+                var(--badge-color, #{vars.$theme-fg-alt}),
+                30%
+            )};
     }
 
     // ghost
@@ -120,23 +126,23 @@ $badge-sizes: (
     &.ghost-outline,
     &.ghost-faded {
         --badge-bg: #{vars.$transparent};
-        --badge-fg: var(--badge-clr, #{vars.$theme-fg-alt});
-        --badge-bc: #{vars.$transparent};
+        --badge-fg: var(--badge-color, #{vars.$theme-fg-alt});
+        --badge-border-color: #{vars.$transparent};
 
         cursor: pointer;
     }
 
     &.ghost:hover {
-        --badge-bg: var(--badge-clr, #{vars.$theme-fg-alt});
-        --badge-fg: var(--badge-clr-fg, #{vars.$theme-bg-100});
-        --badge-bc: #{vars.$transparent};
+        --badge-bg: var(--badge-color, #{vars.$theme-fg-alt});
+        --badge-fg: var(--badge-color-fg, #{vars.$theme-bg-100});
+        --badge-border-color: #{vars.$transparent};
     }
 
     // link
     &.link {
         --badge-bg: #{vars.$transparent};
-        --badge-fg: var(--badge-clr, #{vars.$theme-fg-alt});
-        --badge-bc: #{vars.$transparent};
+        --badge-fg: var(--badge-color, #{vars.$theme-fg-alt});
+        --badge-border-color: #{vars.$transparent};
 
         text-underline-offset: 4px;
         cursor: pointer;
@@ -167,13 +173,13 @@ $badge-sizes: (
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-inline: calc(var(--badge-py) - var(--badge-px));
+        margin-inline: calc(var(--badge-padding-y) - var(--badge-padding-x));
     }
 
     .icon svg {
-        width: var(--badge-fs);
-        height: var(--badge-fs);
-        fill: hsl(var(--badge-fg));
+        width: var(--badge-font-size);
+        height: var(--badge-font-size);
+        fill: var(--badge-fg);
     }
 
     // sizes

@@ -30,7 +30,6 @@ const componentRegistry = {
     "[data-target-context-menu]": createLazyComponent("menu", "contextMenu"),
     ".modal": createLazyComponent("overlay"),
     ".sheet": createLazyComponent("overlay"),
-    "[data-target-overlay]": createLazyComponent("overlay", "overlayTrigger"),
     ".popover": createLazyComponent("popover"),
     ":not(input).slider": createLazyComponent("slider"),
     ".tabs": createLazyComponent("tabs"),

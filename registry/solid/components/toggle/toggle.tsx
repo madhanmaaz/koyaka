@@ -73,7 +73,7 @@ function Toggle(props: ToggleProps) {
             />
             <span
                 class={cn(
-                    "btn",
+                    "button",
                     local.class,
                     local.variant,
                     local.size,

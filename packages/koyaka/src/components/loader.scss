@@ -15,8 +15,8 @@ $loader-sizes: (
 
     --loader-size: calc(#{vars.$ctrl-size} * var(--loader_size));
     --loader-thickness: max(2px, calc(var(--loader-size) / 8));
-    --loader-clr: currentColor;
-    --loader-speed: 0.8s;
+    --loader-color: currentColor;
+    --loader-duration: 0.8s;
 
     display: inline-block;
     flex-shrink: 0;
@@ -29,25 +29,25 @@ $loader-sizes: (
 
     // a frozen loader looks broken, so slow it down instead of stopping it
     @include mixins.reduced-motion {
-        --loader-speed: 2.4s;
+        --loader-duration: 2.4s;
     }
 
     // spinner
     &.spinner {
-        border: var(--loader-thickness) solid hsl(#{vars.$theme-fg} / 0.15);
-        border-top-color: var(--loader-clr);
-        border-left-color: var(--loader-clr);
+        border: var(--loader-thickness) solid #{fn.alpha(vars.$theme-fg, 15%)};
+        border-top-color: var(--loader-color);
+        border-left-color: var(--loader-color);
         border-radius: 50%;
-        animation: loader-spin var(--loader-speed) linear infinite;
+        animation: loader-spin var(--loader-duration) linear infinite;
     }
 
     // arc
     &.arc {
-        border: var(--loader-thickness) solid var(--loader-clr);
+        border: var(--loader-thickness) solid var(--loader-color);
         border-radius: 50%;
         animation:
-            loader-arc-clip var(--loader-speed) infinite linear alternate,
-            loader-arc-rotate calc(var(--loader-speed) * 2) infinite linear;
+            loader-arc-clip var(--loader-duration) infinite linear alternate,
+            loader-arc-rotate calc(var(--loader-duration) * 2) infinite linear;
     }
 
     // sizes
@@ -58,7 +58,7 @@ $loader-sizes: (
     // colors
     @each $color in vars.$colors {
         &.#{$color} {
-            --loader-clr: hsl(var(--#{$color}));
+            --loader-color: var(--#{$color});
         }
     }
 }

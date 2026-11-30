@@ -12,44 +12,44 @@ $modal-sizes: (
 .modal {
     @extend %overlay;
 
-    --modal-p: calc(#{vars.$box-size} * 2);
-    --modal-max-w: 32rem;
-    --modal-max-h: 90dvh;
+    --modal-padding: calc(#{vars.$box-size} * 2);
+    --modal-max-width: 32rem;
+    --modal-max-height: 90dvh;
 
     align-items: center;
     justify-content: center;
 
-    padding: var(--modal-p);
+    padding: var(--modal-padding);
 
     > .overlay-content {
         transform-origin: center;
 
-        max-width: var(--modal-max-w);
-        max-height: var(--modal-max-h);
+        max-width: var(--modal-max-width);
+        max-height: var(--modal-max-height);
 
         will-change: transform, opacity;
     }
 
     &.active > .overlay-content {
-        animation: modal-in var(--overlay-speed) var(--overlay-ease-out)
+        animation: modal-in var(--overlay-duration) var(--overlay-ease-out)
             forwards;
     }
 
     &.closing > .overlay-content {
-        animation: modal-out var(--overlay-speed) var(--overlay-ease-in)
+        animation: modal-out var(--overlay-duration) var(--overlay-ease-in)
             forwards;
     }
 
     // sizes
     @include mixins.each-size($modal-sizes) using ($name, $width) {
         > .overlay-content {
-            --modal-max-w: #{$width};
+            --modal-max-width: #{$width};
         }
     }
 
     &:where(.cover, .full) > .overlay-content {
-        --modal-max-w: 100%;
-        --modal-max-h: 100%;
+        --modal-max-width: 100%;
+        --modal-max-height: 100%;
 
         height: 100%;
     }

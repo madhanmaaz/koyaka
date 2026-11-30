@@ -14,8 +14,8 @@ $status-sizes: (
     --status_size: #{fn.require($status-sizes, "md")};
 
     --status-size: calc(#{vars.$ctrl-size} * var(--status_size));
-    --status-bg: var(--status-clr, #{vars.$theme-neutral});
-    --status-fg: var(--status-clr-fg, #{vars.$theme-bg-100});
+    --status-bg: var(--status-color, #{vars.$theme-neutral});
+    --status-fg: var(--status-color-fg, #{vars.$theme-bg-100});
 
     flex-shrink: 0;
     display: inline-flex;
@@ -26,8 +26,8 @@ $status-sizes: (
     width: var(--status-size);
     height: var(--status-size);
 
-    color: hsl(var(--status-fg));
-    background-color: hsl(var(--status-bg));
+    color: var(--status-fg);
+    background-color: var(--status-bg);
     border-radius: 50%;
     font-size: calc(var(--status-size) * 0.8);
 
@@ -38,7 +38,7 @@ $status-sizes: (
         position: absolute;
         inset: 0;
 
-        background-color: hsl(var(--status-bg));
+        background-color: var(--status-bg);
         border-radius: 50%;
         opacity: 0;
 

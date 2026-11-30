@@ -5,7 +5,7 @@
 @use "../abstracts/functions" as fn;
 @use "../abstracts/mixins";
 
-$btn-sizes: (
+$button-sizes: (
     "xs": (
         py: 1,
         px: 1,
@@ -39,42 +39,56 @@ $btn-sizes: (
 );
 
 // breakpoints where .responsive steps down (above these it stays at .xl)
-$btn-responsive-steps: ("lg", "md", "sm", "xs");
+$button-responsive-steps: ("lg", "md", "sm", "xs");
 
-@mixin btn-size($size) {
-    $props: fn.require($btn-sizes, $size);
-
-    --btn_py: #{fn.require($props, py)};
-    --btn_px: #{fn.require($props, px)};
-    --btn_rds: #{fn.require($props, rds)};
-    --btn_fs: #{fn.require($props, fs)};
+// the color class source, or a fallback when no color class is set
+@function -color($fallback) {
+    @return var(--button-color, #{$fallback});
 }
 
-@keyframes btn-loading {
+@function -color-fg($fallback) {
+    @return var(--button-color-fg, #{$fallback});
+}
+
+// the color source (or fallback) at a given opacity
+@function -tint($fallback, $percent) {
+    @return fn.alpha(-color($fallback), $percent);
+}
+
+@mixin button-size($size) {
+    $props: fn.require($button-sizes, $size);
+
+    --button_py: #{fn.require($props, py)};
+    --button_px: #{fn.require($props, px)};
+    --button_rds: #{fn.require($props, rds)};
+    --button_fs: #{fn.require($props, fs)};
+}
+
+@keyframes button-loading {
     to {
         transform: rotate(360deg);
     }
 }
 
-.btn {
-    @include btn-size("md");
+.button {
+    @include button-size("md");
 
-    --btn-bg: var(--btn-clr, #{vars.$theme-bg-300});
-    --btn-fg: var(--btn-clr-fg, #{vars.$theme-fg});
-    --btn-bc: var(--btn-clr, #{vars.$border-color});
+    --button-bg: var(--button-color, #{vars.$theme-bg-300});
+    --button-fg: var(--button-color-fg, #{vars.$theme-fg});
+    --button-border-color: var(--button-color, #{vars.$border-color});
 
-    --btn-py: calc(#{vars.$field-size} * var(--btn_py));
-    --btn-px: calc(#{vars.$field-size} * var(--btn_px));
-    --btn-rds: calc(#{vars.$field-radius} * var(--btn_rds));
-    --btn-fs: calc(1rem * var(--btn_fs));
-    --btn-gap: var(--btn-py);
+    --button-padding-y: calc(#{vars.$field-size} * var(--button_py));
+    --button-padding-x: calc(#{vars.$field-size} * var(--button_px));
+    --button-radius: calc(#{vars.$field-radius} * var(--button_rds));
+    --button-font-size: calc(1rem * var(--button_fs));
+    --button-gap: var(--button-padding-y);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--btn-gap);
+    gap: var(--button-gap);
 
-    font-size: var(--btn-fs);
+    font-size: var(--button-font-size);
     font-family: inherit;
     font-weight: 500;
 
@@ -84,11 +98,11 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
     line-height: 1;
     touch-action: manipulation;
 
-    padding: var(--btn-py) var(--btn-px);
-    color: hsl(var(--btn-fg));
-    background-color: hsl(var(--btn-bg));
-    border: vars.$border-width solid hsl(var(--btn-bc));
-    border-radius: var(--btn-rds);
+    padding: var(--button-padding-y) var(--button-padding-x);
+    color: var(--button-fg);
+    background-color: var(--button-bg);
+    border: vars.$border-width solid var(--button-border-color);
+    border-radius: var(--button-radius);
 
     transition:
         background-color 0.2s ease,
@@ -98,12 +112,12 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
 
     &:hover,
     &.hovered {
-        --btn-bg: var(--btn-clr, #{vars.$theme-bg-400}) / 0.9;
+        --button-bg: #{-tint(vars.$theme-bg-400, 90%)};
     }
 
     &:active,
     &.active {
-        --btn-bg: var(--btn-clr, #{vars.$theme-bg-400});
+        --button-bg: #{-color(vars.$theme-bg-400)};
     }
 
     &:focus-visible,
@@ -117,21 +131,21 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
     &.ghost-soft:hover,
     &.ghost-soft.hovered,
     .toggle input:checked ~ &.soft {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg}) / 0.1;
-        --btn-fg: var(--btn-clr, #{vars.$theme-fg});
-        --btn-bc: #{vars.$transparent};
+        --button-bg: #{-tint(vars.$theme-fg, 10%)};
+        --button-fg: #{-color(vars.$theme-fg)};
+        --button-border-color: #{vars.$transparent};
     }
 
     &.soft:hover,
     &.soft.hovered {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg}) / 0.25;
+        --button-bg: #{-tint(vars.$theme-fg, 25%)};
     }
 
     &.soft:active,
     &.soft.active,
     &.ghost-soft:active,
     &.ghost-soft.active {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg}) / 0.2;
+        --button-bg: #{-tint(vars.$theme-fg, 20%)};
     }
 
     // outline and ghost-outline
@@ -139,23 +153,23 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
     &.ghost-outline:hover,
     &.ghost-outline.hovered,
     .toggle input:checked ~ &.outline {
-        --btn-bg: #{vars.$transparent};
-        --btn-fg: var(--btn-clr, #{vars.$theme-fg});
-        --btn-bc: var(--btn-clr, #{vars.$theme-fg}) / 0.8;
+        --button-bg: #{vars.$transparent};
+        --button-fg: #{-color(vars.$theme-fg)};
+        --button-border-color: #{-tint(vars.$theme-fg, 80%)};
     }
 
     &.outline:hover,
     &.outline.hovered {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg});
-        --btn-fg: var(--btn-clr-fg, #{vars.$theme-bg-100});
+        --button-bg: #{-color(vars.$theme-fg)};
+        --button-fg: #{-color-fg(vars.$theme-bg-100)};
     }
 
     &.outline:active,
     &.outline.active,
     &.ghost-outline:active,
     &.ghost-outline.active {
-        --btn-fg: var(--btn-clr-fg, #{vars.$theme-bg-100});
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg}) / 0.85;
+        --button-fg: #{-color-fg(vars.$theme-bg-100)};
+        --button-bg: #{-tint(vars.$theme-fg, 85%)};
     }
 
     // faded and ghost-faded
@@ -163,21 +177,21 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
     &.ghost-faded:hover,
     &.ghost-faded.hovered,
     .toggle input:checked ~ &.faded {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg}) / 0.1;
-        --btn-fg: var(--btn-clr, #{vars.$theme-fg});
-        --btn-bc: var(--btn-clr, #{vars.$theme-fg}) / 0.3;
+        --button-bg: #{-tint(vars.$theme-fg, 10%)};
+        --button-fg: #{-color(vars.$theme-fg)};
+        --button-border-color: #{-tint(vars.$theme-fg, 30%)};
     }
 
     &.faded:hover,
     &.faded.hovered {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg}) / 0.25;
+        --button-bg: #{-tint(vars.$theme-fg, 25%)};
     }
 
     &.faded:active,
     &.faded.active,
     &.ghost-faded:active,
     &.ghost-faded.active {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg}) / 0.2;
+        --button-bg: #{-tint(vars.$theme-fg, 20%)};
     }
 
     // ghost
@@ -185,27 +199,27 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
     &.ghost-soft,
     &.ghost-outline,
     &.ghost-faded {
-        --btn-bg: #{vars.$transparent};
-        --btn-fg: var(--btn-clr, #{vars.$theme-fg});
-        --btn-bc: #{vars.$transparent};
+        --button-bg: #{vars.$transparent};
+        --button-fg: #{-color(vars.$theme-fg)};
+        --button-border-color: #{vars.$transparent};
     }
 
     &.ghost:hover,
     &.ghost.hovered {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg});
-        --btn-fg: var(--btn-clr-fg, #{vars.$theme-bg-100});
+        --button-bg: #{-color(vars.$theme-fg)};
+        --button-fg: #{-color-fg(vars.$theme-bg-100)};
     }
 
     &.ghost:active,
     &.ghost.active {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg}) / 0.85;
+        --button-bg: #{-tint(vars.$theme-fg, 85%)};
     }
 
     // link
     &.link {
-        --btn-bg: #{vars.$transparent};
-        --btn-fg: var(--btn-clr, #{vars.$theme-fg});
-        --btn-bc: #{vars.$transparent};
+        --button-bg: #{vars.$transparent};
+        --button-fg: #{-color(vars.$theme-fg)};
+        --button-border-color: #{vars.$transparent};
 
         text-underline-offset: 4px;
     }
@@ -213,7 +227,7 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
     &.link:hover,
     &.link.hovered {
         text-decoration: underline;
-        --btn-bg: #{vars.$transparent};
+        --button-bg: #{vars.$transparent};
     }
 
     &.link:active,
@@ -235,11 +249,11 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
         width: 1em;
         height: 1em;
 
-        border: 2px solid hsl(var(--btn-fg));
+        border: 2px solid var(--button-fg);
         border-top-color: transparent;
         border-right-color: transparent;
         border-radius: 50%;
-        animation: btn-loading 0.75s linear infinite;
+        animation: button-loading 0.75s linear infinite;
     }
 
     // icon
@@ -250,12 +264,12 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
         align-items: center;
         justify-content: center;
 
-        margin-inline: calc(var(--btn-py) - var(--btn-px));
+        margin-inline: calc(var(--button-padding-y) - var(--button-padding-x));
     }
 
     .icon svg {
-        width: var(--btn-fs);
-        height: var(--btn-fs);
+        width: var(--button-font-size);
+        height: var(--button-font-size);
 
         &:not([fill="none"]) {
             fill: currentColor;
@@ -263,34 +277,34 @@ $btn-responsive-steps: ("lg", "md", "sm", "xs");
     }
 
     // sizes
-    @include mixins.each-size($btn-sizes) using ($name, $value) {
-        @include btn-size($name);
+    @include mixins.each-size($button-sizes) using ($name, $value) {
+        @include button-size($name);
     }
 
     // responsive (base values match .xl)
     &.responsive {
-        @include btn-size("xl");
+        @include button-size("xl");
     }
 
     // breakpoint-scoped size + responsive overrides (e.g. .sm:md)
     @each $bp-name in map.keys(vars.$breakpoints) {
         @include mixins.breakpoint-down($bp-name) {
-            @each $name in map.keys($btn-sizes) {
+            @each $name in map.keys($button-sizes) {
                 &.#{$bp-name}\:#{$name} {
-                    @include btn-size($name);
+                    @include button-size($name);
                 }
             }
 
-            @if list.index($btn-responsive-steps, $bp-name) {
+            @if list.index($button-responsive-steps, $bp-name) {
                 &.responsive {
-                    @include btn-size($bp-name);
+                    @include button-size($bp-name);
                 }
             }
         }
     }
 
     // colors
-    @include mixins.each-color("btn");
+    @include mixins.each-color("button");
 
     @include mixins.reduced-motion {
         transition: none;

@@ -3,8 +3,8 @@
 @use "../abstracts/mixins";
 
 .sidebar {
-    --sidebar-icon-w: 3.188rem;
-    --sidebar-speed: 300ms;
+    --sidebar-icon-width: 3.188rem;
+    --sidebar-duration: 300ms;
 
     flex-shrink: 0;
     display: flex;
@@ -15,10 +15,10 @@
 
     &:not(.app-shell-pane) {
         transition:
-            width var(--sidebar-speed) ease,
-            opacity var(--sidebar-speed) ease,
-            margin var(--sidebar-speed) ease,
-            padding var(--sidebar-speed) ease;
+            width var(--sidebar-duration) ease,
+            opacity var(--sidebar-duration) ease,
+            margin var(--sidebar-duration) ease,
+            padding var(--sidebar-duration) ease;
     }
 
     &-row {
@@ -56,8 +56,8 @@
     .menu-label,
     .menu-action > .menu-action-text {
         transition:
-            opacity var(--sidebar-speed) ease,
-            max-width var(--sidebar-speed) ease;
+            opacity var(--sidebar-duration) ease,
+            max-width var(--sidebar-duration) ease;
     }
 
     .menu-label,
@@ -66,15 +66,19 @@
         overflow: hidden;
     }
 
-    &.icon-only {
-        width: var(--sidebar-icon-w);
+    &:not(:hover).icon-only {
+        width: var(--sidebar-icon-width);
 
         .menu-label,
-        .menu-action > .menu-action-text,
+        .menu-action:not(:is(.menu-popover, .popover) *) .menu-action-text,
         .sidebar-row-content {
             opacity: 0;
             max-width: 0;
             pointer-events: none;
+        }
+
+        .menu-action::after {
+            opacity: 0;
         }
 
         .sidebar-row {

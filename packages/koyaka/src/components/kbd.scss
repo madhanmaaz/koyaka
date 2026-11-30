@@ -38,7 +38,7 @@ $kbd-sizes: (
     @include kbd-size("md");
 
     --kbd-size: calc(#{vars.$ctrl-size} * var(--kbd_size));
-    --kbd-fs: calc(1rem * var(--kbd_fs));
+    --kbd-font-size: calc(1rem * var(--kbd_fs));
 
     display: inline-flex;
     align-items: center;
@@ -48,15 +48,15 @@ $kbd-sizes: (
     min-width: var(--kbd-size);
     height: var(--kbd-size);
     padding: vars.$ctrl-size;
-    font-size: var(--kbd-fs);
+    font-size: var(--kbd-font-size);
     font-weight: 500;
     line-height: 1;
 
-    color: hsl(vars.$theme-fg-alt);
+    color: vars.$theme-fg-alt;
     background: linear-gradient(
         to bottom,
-        hsl(vars.$theme-bg-200),
-        hsl(vars.$theme-bg-300)
+        vars.$theme-bg-200,
+        vars.$theme-bg-300
     );
 
     border-radius: calc(#{vars.$ctrl-radius} * 2);
@@ -64,8 +64,8 @@ $kbd-sizes: (
     border-bottom-width: 2px;
 
     box-shadow:
-        inset 0 1px 0 hsl(#{vars.$theme-bg-100} / 0.6),
-        0 1px 0 hsl(#{vars.$theme-bg-400} / 0.6);
+        inset 0 1px 0 #{fn.alpha(vars.$theme-bg-100, 60%)},
+        0 1px 0 #{fn.alpha(vars.$theme-bg-400, 60%)};
 
     user-select: none;
     white-space: nowrap;

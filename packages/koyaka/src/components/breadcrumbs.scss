@@ -41,19 +41,19 @@ $breadcrumbs-sizes: (
 .breadcrumbs {
     @include breadcrumbs-size("md");
 
-    --breadcrumbs-py: calc(#{vars.$spacing} * var(--breadcrumbs_py));
+    --breadcrumbs-padding-y: calc(#{vars.$spacing} * var(--breadcrumbs_py));
     --breadcrumbs-gap: calc(#{vars.$spacing} * var(--breadcrumbs_gap));
-    --breadcrumbs-fs: calc(1rem * var(--breadcrumbs_fs));
+    --breadcrumbs-font-size: calc(1rem * var(--breadcrumbs_fs));
 
     display: flex;
     align-items: center;
     gap: var(--breadcrumbs-gap);
 
     max-width: 100%;
-    padding: var(--breadcrumbs-py) fn.space(1);
+    padding: var(--breadcrumbs-padding-y) fn.space(1);
 
     white-space: nowrap;
-    font-size: var(--breadcrumbs-fs);
+    font-size: var(--breadcrumbs-font-size);
     overflow-x: auto;
 
     &-item {
@@ -61,11 +61,11 @@ $breadcrumbs-sizes: (
         display: flex;
         align-items: center;
         gap: var(--breadcrumbs-gap);
-        color: hsl(vars.$theme-fg-alt);
+        color: vars.$theme-fg-alt;
     }
 
     &-action {
-        color: hsl(vars.$theme-fg-alt);
+        color: vars.$theme-fg-alt;
         font-family: inherit;
         font-size: inherit;
         text-underline-offset: 4px;
@@ -86,14 +86,14 @@ $breadcrumbs-sizes: (
 
         &.active,
         &[aria-current="page"] {
-            color: hsl(vars.$theme-fg);
+            color: vars.$theme-fg;
             cursor: default;
             pointer-events: none;
         }
     }
 
     &-separator {
-        color: hsl(vars.$theme-fg-alt);
+        color: vars.$theme-fg-alt;
         opacity: 0.6;
     }
 

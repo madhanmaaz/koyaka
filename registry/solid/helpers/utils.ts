@@ -65,19 +65,40 @@ export const getAnimations = (element: HTMLElement, opts = {}) => {
 };
 
 let lockCount = 0;
-let previousOverflow = "";
+let previous: { overflow: string; scrollbarGutter: string } | null = null;
+
+const restore = () => {
+    if (!previous) return;
+    const { style } = document.documentElement;
+    style.overflow = previous.overflow;
+    style.scrollbarGutter = previous.scrollbarGutter;
+    previous = null;
+};
 
 export const lockScroll = () => {
+    if (typeof document === "undefined") return () => {};
+
     if (lockCount++ === 0) {
-        previousOverflow = document.documentElement.style.overflow;
-        document.documentElement.style.overflow = "hidden";
+        const { style } = document.documentElement;
+        previous = {
+            overflow: style.overflow,
+            scrollbarGutter: style.scrollbarGutter,
+        };
+        // gutter first, so the layout never shifts when the scrollbar disappears
+        style.scrollbarGutter = "stable";
+        style.overflow = "hidden";
     }
+
+    // each lock gets its own idempotent release, so a double call can't unlock someone else's lock
+    let released = false;
+    return () => {
+        if (released) return;
+        released = true;
+        unlockScroll();
+    };
 };
 
 export const unlockScroll = () => {
-    if (lockCount === 0) return;
-
-    if (--lockCount === 0) {
-        document.documentElement.style.overflow = previousOverflow;
-    }
+    if (typeof document === "undefined" || lockCount === 0) return;
+    if (--lockCount === 0) restore();
 };

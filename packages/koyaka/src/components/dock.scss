@@ -41,16 +41,16 @@ $dock-sizes: (
 .dock {
     @include dock-size("md");
 
-    --dock-py: calc(#{vars.$field-size} * var(--dock_py));
-    --dock-px: calc(#{vars.$field-size} * var(--dock_px));
-    --dock-fs: calc(1rem * var(--dock_fs));
+    --dock-padding-y: calc(#{vars.$field-size} * var(--dock_py));
+    --dock-padding-x: calc(#{vars.$field-size} * var(--dock_px));
+    --dock-font-size: calc(1rem * var(--dock_fs));
 
     --dock-bg: #{vars.$theme-bg-200};
     --dock-fg: #{vars.$theme-fg-alt};
 
     display: flex;
     width: 100%;
-    background-color: hsl(var(--dock-bg));
+    background-color: var(--dock-bg);
 
     &-item {
         flex: 1;
@@ -61,12 +61,12 @@ $dock-sizes: (
         align-items: center;
         gap: fn.space(2);
 
-        padding: var(--dock-py) var(--dock-px);
-        font-size: calc(var(--dock-fs) - 0.125rem);
+        padding: var(--dock-padding-y) var(--dock-padding-x);
+        font-size: calc(var(--dock-font-size) - 0.125rem);
         font-weight: 400;
         line-height: 1;
 
-        color: hsl(var(--dock-fg));
+        color: var(--dock-fg);
         background: none;
         border: 0;
         text-decoration: none;
@@ -94,8 +94,8 @@ $dock-sizes: (
         align-items: center;
         justify-content: center;
 
-        padding: var(--dock-py) var(--dock-px);
-        font-size: var(--dock-fs);
+        padding: var(--dock-padding-y) var(--dock-padding-x);
+        font-size: var(--dock-font-size);
         border: vars.$border-width solid transparent;
         border-radius: vars.$box-radius;
 
@@ -106,13 +106,13 @@ $dock-sizes: (
     }
 
     &-item:hover &-icon {
-        background-color: hsl(#{vars.$theme-fg} / 0.04);
+        background-color: #{fn.alpha(vars.$theme-fg, 4%)};
     }
 
     &-item.active &-icon {
-        color: hsl(var(--dock-clr, #{vars.$theme-fg}));
-        background-color: hsl(#{vars.$theme-bg-300});
-        border-color: hsl(#{vars.$border-color});
+        color: var(--dock-color, #{vars.$theme-fg});
+        background-color: vars.$theme-bg-300;
+        border-color: vars.$border-color;
     }
 
     &-label {

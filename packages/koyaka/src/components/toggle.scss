@@ -1,4 +1,5 @@
 @use "../abstracts/variables" as vars;
+@use "../abstracts/functions" as fn;
 
 .toggle {
     width: fit-content;
@@ -17,33 +18,33 @@
         cursor: pointer;
     }
 
-    input:focus-visible ~ .btn {
+    input:focus-visible ~ .button {
         outline: vars.$outline;
     }
 
-    .btn {
-        --btn-bg: #{vars.$theme-bg-300};
-        --btn-fg: #{vars.$theme-fg};
-        --btn-bc: #{vars.$border-color};
+    .button {
+        --button-bg: #{vars.$theme-bg-300};
+        --button-fg: #{vars.$theme-fg};
+        --button-border-color: #{vars.$border-color};
     }
 
-    .btn:hover,
-    .btn.hovered {
-        --btn-bg: #{vars.$theme-bg-400} / 0.9;
+    .button:hover,
+    .button.hovered {
+        --button-bg: #{fn.alpha(vars.$theme-bg-400, 90%)};
     }
 
-    .btn:active,
-    .btn.active {
-        --btn-bg: #{vars.$theme-bg-400};
+    .button:active,
+    .button.active {
+        --button-bg: #{vars.$theme-bg-400};
     }
 
-    .btn.outline:hover {
-        --btn-fg: #{vars.$theme-fg};
+    .button.outline:hover {
+        --button-fg: #{vars.$theme-fg};
     }
 
-    input:checked ~ .btn {
-        --btn-bg: var(--btn-clr, #{vars.$theme-fg});
-        --btn-fg: var(--btn-clr-fg, #{vars.$theme-bg-100});
-        --btn-bc: var(--btn-clr, #{vars.$theme-fg});
+    input:checked ~ .button {
+        --button-bg: var(--button-color, #{vars.$theme-fg});
+        --button-fg: var(--button-color-fg, #{vars.$theme-bg-100});
+        --button-border-color: var(--button-color, #{vars.$theme-fg});
     }
 }

@@ -5,7 +5,7 @@
 @use "functions" as fn;
 
 @mixin surface {
-    background-color: hsl(vars.$theme-bg-200);
+    background-color: vars.$theme-bg-200;
     border: vars.$border;
     border-radius: calc(vars.$box-radius * 1.5);
 }
@@ -45,8 +45,8 @@
 @mixin each-color($component, $selector: "&", $colors: vars.$colors) {
     @each $color in $colors {
         #{$selector}.#{$color} {
-            --#{$component}-clr: var(--#{$color});
-            --#{$component}-clr-fg: var(--#{$color}-fg);
+            --#{$component}-color: var(--#{$color});
+            --#{$component}-color-fg: var(--#{$color}-fg);
 
             @content ($color);
         }
@@ -57,7 +57,7 @@
     @each $key, $values in $theme {
         @if $key == "bg" {
             @if list.length($values) != 4 {
-                @error "create-theme: `bg` needs 4 triplets, got #{list.length($values)}.";
+                @error "create-theme: `bg` needs 4 colors, got #{list.length($values)}.";
             }
 
             @for $i from 1 through 4 {
@@ -65,14 +65,14 @@
             }
         } @else if $key == "fg" {
             @if list.length($values) != 2 {
-                @error "create-theme: `fg` needs 2 triplets (fg, fg-alt), got #{list.length($values)}.";
+                @error "create-theme: `fg` needs 2 colors (fg, fg-alt), got #{list.length($values)}.";
             }
 
             --fg: #{list.nth($values, 1)};
             --fg-alt: #{list.nth($values, 2)};
         } @else if list.index(vars.$colors, $key) {
             @if list.length($values) != 2 {
-                @error "create-theme: `#{$key}` needs 2 triplets (color, color-fg), got #{list.length($values)}.";
+                @error "create-theme: `#{$key}` needs 2 colors (color, color-fg), got #{list.length($values)}.";
             }
 
             --#{$key}: #{list.nth($values, 1)};

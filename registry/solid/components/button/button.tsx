@@ -46,7 +46,7 @@ function Button(props: ButtonProps) {
             disabled={isDisabled()}
             aria-busy={local.loading}
             class={cn(
-                "btn",
+                "button",
                 local.variant,
                 local.size,
                 local.color,

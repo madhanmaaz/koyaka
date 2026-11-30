@@ -41,9 +41,13 @@ $tabs-sizes: (
 .tabs {
     @include tabs-size("md");
 
-    --tabs-trigger-py: calc(#{vars.$field-size} * var(--tabs_trigger_py));
-    --tabs-trigger-px: calc(#{vars.$field-size} * var(--tabs_trigger_px));
-    --tabs-trigger-fs: calc(1rem * var(--tabs_trigger_fs));
+    --tabs-trigger-padding-y: calc(
+        #{vars.$field-size} * var(--tabs_trigger_py)
+    );
+    --tabs-trigger-padding-x: calc(
+        #{vars.$field-size} * var(--tabs_trigger_px)
+    );
+    --tabs-trigger-font-size: calc(1rem * var(--tabs_trigger_fs));
 
     --tabs-trigger-bg: #{vars.$transparent};
     --tabs-trigger-fg: #{vars.$theme-fg-alt};
@@ -68,13 +72,13 @@ $tabs-sizes: (
         align-items: center;
         gap: fn.space(2);
 
-        padding: var(--tabs-trigger-py) var(--tabs-trigger-px);
-        font-size: var(--tabs-trigger-fs);
+        padding: var(--tabs-trigger-padding-y) var(--tabs-trigger-padding-x);
+        font-size: var(--tabs-trigger-font-size);
         font-weight: 500;
         line-height: 1;
 
-        color: hsl(var(--tabs-trigger-fg));
-        background-color: hsl(var(--tabs-trigger-bg));
+        color: var(--tabs-trigger-fg);
+        background-color: var(--tabs-trigger-bg);
         border-radius: calc(vars.$field-radius * 2.3);
 
         cursor: pointer;
@@ -89,8 +93,8 @@ $tabs-sizes: (
         }
 
         &.active {
-            --tabs-trigger-bg: var(--tabs-clr, #{vars.$theme-bg-400});
-            --tabs-trigger-fg: var(--tabs-clr-fg, #{vars.$theme-fg});
+            --tabs-trigger-bg: var(--tabs-color, #{vars.$theme-bg-400});
+            --tabs-trigger-fg: var(--tabs-color-fg, #{vars.$theme-fg});
 
             .badge {
                 --badge-bg: var(--tabs-trigger-fg);
@@ -165,7 +169,7 @@ $tabs-sizes: (
             width: 100%;
             height: 2px;
 
-            background-color: hsl(var(--tabs-clr, vars.$theme-fg));
+            background-color: var(--tabs-color, #{vars.$theme-fg});
             border-radius: vars.$ctrl-radius;
             opacity: 0;
             transition:
@@ -225,7 +229,7 @@ $tabs-sizes: (
     &.surface,
     &.split {
         .tabs-list {
-            background-color: hsl(vars.$theme-bg-200);
+            background-color: vars.$theme-bg-200;
             border-radius: calc(vars.$box-radius * 1.5);
             border: vars.$border;
         }

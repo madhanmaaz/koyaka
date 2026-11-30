@@ -2,6 +2,16 @@
 @use "../abstracts/functions" as fn;
 @use "../abstracts/mixins";
 
+// the color class source, or a fallback when no color class is set
+@function -color($fallback) {
+    @return var(--label-color, #{$fallback});
+}
+
+// the color source (or fallback) at a given opacity
+@function -tint($fallback, $percent) {
+    @return fn.alpha(-color($fallback), $percent);
+}
+
 .label {
     display: inline-flex;
     align-items: center;
@@ -11,7 +21,7 @@
     font-weight: 500;
     line-height: 1.25;
 
-    color: hsl(vars.$theme-fg);
+    color: vars.$theme-fg;
     user-select: none;
     cursor: pointer;
 
@@ -29,14 +39,14 @@
 
     &-description {
         font-size: 0.8125rem;
-        color: hsl(vars.$theme-fg-alt);
+        color: vars.$theme-fg-alt;
         line-height: 1.5;
         overflow-wrap: anywhere;
     }
 
     &.required::after {
         content: "*";
-        color: hsl(vars.$theme-error);
+        color: vars.$theme-error;
         font-weight: 500;
     }
 
@@ -44,7 +54,7 @@
         content: var(--label-text, "(optional)");
         font-size: 0.8em;
         font-weight: 400;
-        color: hsl(vars.$theme-fg-alt);
+        color: vars.$theme-fg-alt;
     }
 
     &.surface {
@@ -53,7 +63,7 @@
 
         padding: calc(#{vars.$box-size} * 1.5);
         border: vars.$border;
-        background-color: hsl(vars.$theme-bg-200);
+        background-color: vars.$theme-bg-200;
         border-radius: calc(#{vars.$box-radius} * 1.5);
 
         touch-action: manipulation;
@@ -67,18 +77,18 @@
         }
 
         &:is(:hover, .hovered) {
-            border-color: hsl(var(--label-clr, #{vars.$theme-fg}) / 0.2);
-            background-color: hsl(var(--label-clr, #{vars.$theme-fg}) / 0.05);
+            border-color: #{-tint(vars.$theme-fg, 20%)};
+            background-color: #{-tint(vars.$theme-fg, 5%)};
         }
 
         &:is(.active, :has(:checked)) {
-            border-color: hsl(var(--label-clr, #{vars.$theme-fg}) / 0.3);
-            background-color: hsl(var(--label-clr, #{vars.$theme-fg}) / 0.1);
+            border-color: #{-tint(vars.$theme-fg, 30%)};
+            background-color: #{-tint(vars.$theme-fg, 10%)};
         }
 
         &:is(.active, :has(:checked)):is(:hover, .hovered) {
-            border-color: hsl(var(--label-clr, #{vars.$theme-fg}) / 0.45);
-            background-color: hsl(var(--label-clr, #{vars.$theme-fg}) / 0.15);
+            border-color: #{-tint(vars.$theme-fg, 45%)};
+            background-color: #{-tint(vars.$theme-fg, 15%)};
         }
     }
 

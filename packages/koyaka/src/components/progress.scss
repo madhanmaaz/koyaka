@@ -12,20 +12,20 @@ $progress-heights: (
 
 // progress bar
 .progress {
-    --progress-bg: var(--progress-clr, #{vars.$theme-fg});
-    --progress-h: #{fn.require($progress-heights, "md")};
-    --progress-speed: 1.4s;
+    --progress-bg: var(--progress-color, #{vars.$theme-fg});
+    --progress-height: #{fn.require($progress-heights, "md")};
+    --progress-duration: 1.4s;
 
     -webkit-appearance: none;
     appearance: none;
 
     display: block;
     width: 100%;
-    height: var(--progress-h);
+    height: var(--progress-height);
 
     overflow: hidden;
     border-radius: vars.$box-radius;
-    background-color: hsl(#{vars.$theme-fg} / 0.12);
+    background-color: #{fn.alpha(vars.$theme-fg, 12%)};
 
     // webkit paints its own track over the element, so make it transparent
     &::-webkit-progress-bar {
@@ -33,13 +33,13 @@ $progress-heights: (
     }
 
     &::-webkit-progress-value {
-        background-color: hsl(var(--progress-bg));
+        background-color: var(--progress-bg);
         border-radius: vars.$box-radius;
         transition: width 0.3s ease;
     }
 
     &::-moz-progress-bar {
-        background-color: hsl(var(--progress-bg));
+        background-color: var(--progress-bg);
         border-radius: vars.$box-radius;
     }
 
@@ -47,13 +47,13 @@ $progress-heights: (
         background-image: linear-gradient(
             to right,
             transparent 0%,
-            hsl(var(--progress-bg)) 40%,
-            hsl(var(--progress-bg)) 60%,
+            var(--progress-bg) 40%,
+            var(--progress-bg) 60%,
             transparent 100%
         );
         background-size: 50% 100%;
         background-repeat: no-repeat;
-        animation: progress-indeterminate var(--progress-speed) ease-in-out
+        animation: progress-indeterminate var(--progress-duration) ease-in-out
             infinite;
     }
 
@@ -65,7 +65,7 @@ $progress-heights: (
 
     // sizes
     @include mixins.each-size($progress-heights) using ($name, $h) {
-        --progress-h: #{$h};
+        --progress-height: #{$h};
     }
 
     // colors
@@ -73,7 +73,7 @@ $progress-heights: (
 
     // a frozen indeterminate bar looks broken, so slow it down instead
     @include mixins.reduced-motion {
-        --progress-speed: 4s;
+        --progress-duration: 4s;
 
         &::-webkit-progress-value {
             transition: none;

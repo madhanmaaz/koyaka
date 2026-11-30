@@ -33,3 +33,7 @@
 @function space($n) {
     @return calc(vars.$spacing * #{$n});
 }
+
+@function alpha($color, $percent) {
+    @return color-mix(in oklch, #{$color} #{$percent}, transparent);
+}

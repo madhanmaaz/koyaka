@@ -42,23 +42,23 @@ $slider-sizes: (
 @mixin slider-thumb {
     width: var(--slider-thumb);
     height: var(--slider-thumb);
-    border-radius: var(--slider-thumb-rds);
-    background-color: hsl(var(--slider-clr));
+    border-radius: var(--slider-thumb-radius);
+    background-color: var(--slider-color);
 }
 
 .slider {
     @include slider-size("md");
 
-    --slider-h: calc(#{vars.$ctrl-size} * var(--slider_h));
-    --slider-rds: calc(#{vars.$ctrl-radius} * var(--slider_rds));
-    --slider-clr: #{vars.$theme-fg};
-    --slider-track: #{vars.$theme-fg} / 0.15;
-    --slider-thumb: calc(var(--slider-h) + 0.5rem);
-    --slider-thumb-rds: calc(#{vars.$ctrl-radius} * var(--slider_thumb_rds));
+    --slider-height: calc(#{vars.$ctrl-size} * var(--slider_h));
+    --slider-radius: calc(#{vars.$ctrl-radius} * var(--slider_rds));
+    --slider-color: #{vars.$theme-fg};
+    --slider-track: #{fn.alpha(vars.$theme-fg, 15%)};
+    --slider-thumb: calc(var(--slider-height) + 0.5rem);
+    --slider-thumb-radius: calc(#{vars.$ctrl-radius} * var(--slider_thumb_rds));
 
     // a 12px thumb is a small target for a finger
     @media (pointer: coarse) {
-        --slider-thumb: calc(var(--slider-h) + 1rem);
+        --slider-thumb: calc(var(--slider-height) + 1rem);
     }
 
     // native <input type="range">
@@ -68,7 +68,7 @@ $slider-sizes: (
 
         width: 100%;
         overflow: hidden; // clips the 100vw fill extension (webkit)
-        border-radius: var(--slider-rds);
+        border-radius: var(--slider-radius);
         cursor: pointer;
 
         &:focus-visible {
@@ -84,10 +84,10 @@ $slider-sizes: (
             appearance: none;
             border-image: linear-gradient(
                     90deg,
-                    hsl(var(--slider-clr)) 50%,
-                    hsl(var(--slider-track)) 0
+                    var(--slider-color) 50%,
+                    var(--slider-track) 0
                 )
-                0 1 / calc(50% - var(--slider-h) / 2) 100vw / 0
+                0 1 / calc(50% - var(--slider-height) / 2) 100vw / 0
                 calc(100vw + 1px);
         }
 
@@ -99,36 +99,36 @@ $slider-sizes: (
         }
 
         &::-moz-range-track {
-            height: var(--slider-h);
+            height: var(--slider-height);
             border-radius: inherit;
-            background-color: hsl(var(--slider-track));
+            background-color: var(--slider-track);
         }
 
         &::-moz-range-progress {
-            height: var(--slider-h);
+            height: var(--slider-height);
             border-radius: inherit;
-            background-color: hsl(var(--slider-clr));
+            background-color: var(--slider-color);
         }
     }
 
     // custom (JS-driven) slider: any element that isn't an input
     &:not(input) {
         position: relative;
-        height: var(--slider-h);
-        border-radius: var(--slider-rds);
-        background-color: hsl(var(--slider-track));
+        height: var(--slider-height);
+        border-radius: var(--slider-radius);
+        background-color: var(--slider-track);
     }
 
     &-fill {
         position: absolute;
         top: 0;
-        height: var(--slider-h);
+        height: var(--slider-height);
         border-radius: inherit;
-        background-color: hsl(var(--slider-clr));
+        background-color: var(--slider-color);
     }
 
     &-thumb {
-        border: 1px solid hsl(var(--bg-100));
+        border: 1px solid vars.$theme-bg-100;
         position: absolute;
         top: 50%;
         transform: translate(-50%, -50%);
@@ -140,7 +140,7 @@ $slider-sizes: (
         transition: box-shadow 0.15s ease;
 
         &:active {
-            box-shadow: 0 0 0 1px hsl(var(--slider-clr));
+            box-shadow: 0 0 0 1px var(--slider-color);
         }
 
         &:focus-visible {
@@ -164,10 +164,10 @@ $slider-sizes: (
     }
 
     &-step {
-        width: calc(var(--slider-h) * 0.7);
-        height: calc(var(--slider-h) * 0.7);
+        width: calc(var(--slider-height) * 0.7);
+        height: calc(var(--slider-height) * 0.7);
         border-radius: 50%;
-        background-color: hsl(var(--slider-clr));
+        background-color: var(--slider-color);
 
         // end dots sit under the thumb at 0% and 100%
         &:first-child,

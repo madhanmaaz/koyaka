@@ -40,7 +40,7 @@ $radio-sizes: (
         height: var(--radio-size);
         border-radius: 50%;
 
-        background-color: hsl(vars.$theme-bg-300);
+        background-color: vars.$theme-bg-300;
         border: vars.$border;
 
         flex-shrink: 0;
@@ -54,7 +54,7 @@ $radio-sizes: (
             height: 55%;
             transform: scale(0);
             border-radius: 50%;
-            background-color: hsl(var(--radio-clr-fg, vars.$theme-bg-100));
+            background-color: var(--radio-color-fg, #{vars.$theme-bg-100});
             transition: transform 0.1s ease-in-out;
         }
     }
@@ -67,13 +67,13 @@ $radio-sizes: (
 
     // hover (unchecked, enabled)
     input:not(:checked, :disabled):hover + &-control {
-        background-color: hsl(vars.$theme-bg-400);
+        background-color: vars.$theme-bg-400;
     }
 
     // checked
     input:checked + &-control {
-        background-color: hsl(var(--radio-clr, vars.$theme-fg));
-        border-color: hsl(var(--radio-clr, vars.$theme-fg));
+        background-color: var(--radio-color, #{vars.$theme-fg});
+        border-color: var(--radio-color, #{vars.$theme-fg});
 
         &::before {
             transform: scale(1);

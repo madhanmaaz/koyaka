@@ -1,5 +1,5 @@
 .floating {
-    --floating-speed: 0.15s;
+    --floating-duration: 0.15s;
     --floating-ease: ease;
 
     position: fixed;
@@ -8,10 +8,11 @@
 
     will-change: transform, opacity;
 
-    animation: floating-in var(--floating-speed) var(--floating-ease) forwards;
+    animation: floating-in var(--floating-duration) var(--floating-ease)
+        forwards;
 
     &.closing {
-        animation: floating-out var(--floating-speed) var(--floating-ease)
+        animation: floating-out var(--floating-duration) var(--floating-ease)
             forwards;
     }
 }

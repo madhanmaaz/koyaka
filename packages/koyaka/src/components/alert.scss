@@ -8,29 +8,29 @@
     --alert_rds: 1.5;
     --alert_fs: 0.875;
 
-    --alert-bg: var(--alert-clr, #{vars.$theme-bg-200});
-    --alert-fg: var(--alert-clr-fg, #{vars.$theme-fg});
-    --alert-bc: var(--alert-clr, #{vars.$border-color});
+    --alert-bg: var(--alert-color, #{vars.$theme-bg-200});
+    --alert-fg: var(--alert-color-fg, #{vars.$theme-fg});
+    --alert-border-color: var(--alert-color, #{vars.$border-color});
 
-    --alert-py: calc(#{vars.$box-size} * var(--alert_py));
-    --alert-px: calc(#{vars.$box-size} * var(--alert_px));
-    --alert-rds: calc(#{vars.$box-radius} * var(--alert_rds));
-    --alert-fs: calc(1rem * var(--alert_fs));
+    --alert-padding-y: calc(#{vars.$box-size} * var(--alert_py));
+    --alert-padding-x: calc(#{vars.$box-size} * var(--alert_px));
+    --alert-radius: calc(#{vars.$box-radius} * var(--alert_rds));
+    --alert-font-size: calc(1rem * var(--alert_fs));
 
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--alert-py);
+    gap: var(--alert-padding-y);
 
     width: 100%;
-    padding: var(--alert-py) var(--alert-px);
+    padding: var(--alert-padding-y) var(--alert-padding-x);
 
-    font-size: var(--alert-fs);
+    font-size: var(--alert-font-size);
 
-    background-color: hsl(var(--alert-bg));
-    color: hsl(var(--alert-fg));
-    border: vars.$border-width solid hsl(var(--alert-bc));
-    border-radius: var(--alert-rds);
+    background-color: var(--alert-bg);
+    color: var(--alert-fg);
+    border: vars.$border-width solid var(--alert-border-color);
+    border-radius: var(--alert-radius);
 
     &-content {
         min-width: 0;
@@ -63,19 +63,25 @@
 
     &.soft,
     &.faded {
-        --alert-bg: var(--alert-clr, #{vars.$theme-fg}) / 0.1;
-        --alert-fg: var(--alert-clr, #{vars.$theme-fg});
-        --alert-bc: #{vars.$transparent};
+        --alert-bg: #{fn.alpha(var(--alert-color, #{vars.$theme-fg}), 10%)};
+        --alert-fg: var(--alert-color, #{vars.$theme-fg});
+        --alert-border-color: #{vars.$transparent};
     }
 
     &.outline {
         --alert-bg: #{vars.$transparent};
-        --alert-fg: var(--alert-clr, #{vars.$theme-fg});
-        --alert-bc: var(--alert-clr, #{vars.$theme-fg}) / 0.8;
+        --alert-fg: var(--alert-color, #{vars.$theme-fg});
+        --alert-border-color: #{fn.alpha(
+                var(--alert-color, #{vars.$theme-fg}),
+                80%
+            )};
     }
 
     &.faded {
-        --alert-bc: var(--alert-clr, #{vars.$theme-fg}) / 0.3;
+        --alert-border-color: #{fn.alpha(
+                var(--alert-color, #{vars.$theme-fg}),
+                30%
+            )};
     }
 
     // colors

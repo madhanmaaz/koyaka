@@ -41,12 +41,12 @@ $table-sizes: (
 .table {
     @include table-size("md");
 
-    --table-fs: calc(1rem * var(--table_fs));
-    --table-py: calc(#{vars.$field-size} * var(--table_py));
-    --table-px: calc(#{vars.$field-size} * var(--table_px));
+    --table-font-size: calc(1rem * var(--table_fs));
+    --table-padding-y: calc(#{vars.$field-size} * var(--table_py));
+    --table-padding-x: calc(#{vars.$field-size} * var(--table_px));
 
     width: 100%;
-    color: hsl(vars.$theme-fg);
+    color: vars.$theme-fg;
     overflow-x: auto;
     overflow-y: hidden;
     border-radius: calc(vars.$box-radius * 1.5);
@@ -63,13 +63,13 @@ $table-sizes: (
         }
 
         :where(thead, tfoot) {
-            background-color: hsl(vars.$theme-bg-200);
-            color: hsl(vars.$theme-fg-alt);
+            background-color: vars.$theme-bg-200;
+            color: vars.$theme-fg-alt;
         }
 
         :where(th, td) {
-            padding: var(--table-py) var(--table-px);
-            font-size: var(--table-fs);
+            padding: var(--table-padding-y) var(--table-padding-x);
+            font-size: var(--table-font-size);
             text-align: start;
             vertical-align: middle;
         }
@@ -80,7 +80,7 @@ $table-sizes: (
         }
 
         :where(thead, tfoot) :where(th) {
-            font-size: calc(var(--table-fs) * 0.9);
+            font-size: calc(var(--table-font-size) * 0.9);
         }
 
         :where(thead tr > *) {
@@ -97,9 +97,9 @@ $table-sizes: (
 
         // caption
         caption {
-            padding: var(--table-py) var(--table-px);
-            font-size: calc(var(--table-fs) * 0.9);
-            color: hsl(vars.$theme-fg-alt);
+            padding: var(--table-padding-y) var(--table-padding-x);
+            font-size: calc(var(--table-font-size) * 0.9);
+            color: vars.$theme-fg-alt;
             text-align: start;
             caption-side: top;
             font-weight: 500;
@@ -107,7 +107,7 @@ $table-sizes: (
     }
 
     &.stripe tbody tr:nth-child(even) {
-        background-color: hsl(vars.$theme-bg-200);
+        background-color: vars.$theme-bg-200;
     }
 
     // bordered grid
@@ -142,7 +142,7 @@ $table-sizes: (
 
     tr:is(.selected, [aria-selected="true"]) :where(th, td),
     :where(th, td).selected {
-        background-color: hsl(vars.$theme-fg / 0.07);
+        background-color: #{fn.alpha(vars.$theme-fg, 7%)};
     }
 
     &.hoverable {
@@ -158,12 +158,12 @@ $table-sizes: (
         tbody tr:not(.selected, [aria-selected="true"]) {
             @media (hover: hover) {
                 &:hover {
-                    background-color: hsl(vars.$theme-fg / 0.05);
+                    background-color: #{fn.alpha(vars.$theme-fg, 5%)};
                 }
             }
 
             &:active {
-                background-color: hsl(vars.$theme-fg / 0.08);
+                background-color: #{fn.alpha(vars.$theme-fg, 8%)};
             }
         }
     }

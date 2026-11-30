@@ -3,11 +3,11 @@
 
 .container {
     --container_p: 3.5;
-    --container-p: calc(#{vars.$spacing} * var(--container_p));
+    --container-padding: calc(#{vars.$spacing} * var(--container_p));
 
     width: 100%;
     margin-inline: auto;
-    padding-inline: var(--container-p);
+    padding-inline: var(--container-padding);
 
     // responsive container (smallest first, so the largest matching breakpoint wins)
     @each $name, $bp in vars.$breakpoints {

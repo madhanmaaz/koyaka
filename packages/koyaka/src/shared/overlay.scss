@@ -2,9 +2,10 @@
 @use "../abstracts/functions" as fn;
 
 %overlay {
-    --overlay-speed: 0.15s;
+    --overlay-duration: 0.15s;
     --overlay-ease-in: cubic-bezier(0.4, 0, 1, 1);
     --overlay-ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --overlay-backdrop-color: oklch(0.16 0.008 240 / 0.86);
 
     // 1 = full motion, 0 = fade only (reduced motion)
     --overlay-motion: 1;
@@ -20,12 +21,12 @@
     }
 
     &.active > .overlay-backdrop {
-        animation: overlay-backdrop-in var(--overlay-speed)
+        animation: overlay-backdrop-in var(--overlay-duration)
             var(--overlay-ease-out) forwards;
     }
 
     &.closing > .overlay-backdrop {
-        animation: overlay-backdrop-out var(--overlay-speed)
+        animation: overlay-backdrop-out var(--overlay-duration)
             var(--overlay-ease-in) forwards;
     }
 
@@ -42,7 +43,7 @@
     position: absolute;
     inset: 0;
     cursor: pointer;
-    background-color: rgba(9, 10, 12, 0.86);
+    background-color: var(--overlay-backdrop-color);
 
     &.blur {
         backdrop-filter: blur(2px);
@@ -68,7 +69,7 @@
     width: 1.75rem;
     height: 1.75rem;
 
-    color: hsl(#{vars.$theme-fg-alt});
+    color: vars.$theme-fg-alt;
     border-radius: calc(#{vars.$field-radius} * 2.5);
 
     cursor: pointer;
@@ -83,12 +84,12 @@
     }
 
     &:hover {
-        background-color: hsl(#{vars.$theme-fg} / 0.08);
-        color: hsl(#{vars.$theme-fg});
+        background-color: #{fn.alpha(vars.$theme-fg, 8%)};
+        color: vars.$theme-fg;
     }
 
     &:active {
-        background-color: hsl(#{vars.$theme-fg} / 0.12);
+        background-color: #{fn.alpha(vars.$theme-fg, 12%)};
     }
 
     &:focus-visible {

@@ -20,6 +20,16 @@ $card-stack-exclude: ();
     }
 }
 
+// the color class source, or a fallback when no color class is set
+@function -color($fallback) {
+    @return var(--card-color, #{$fallback});
+}
+
+// the color source (or fallback) at a given opacity
+@function -tint($fallback, $percent) {
+    @return fn.alpha(-color($fallback), $percent);
+}
+
 @mixin card-stacked {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto 1fr auto;
@@ -36,11 +46,11 @@ $card-stack-exclude: ();
 .card-frame {
     --card_frame_rds: 1.5;
 
-    --card-frame-rds: calc(#{vars.$box-radius} * var(--card_frame_rds));
+    --card-frame-radius: calc(#{vars.$box-radius} * var(--card_frame_rds));
 
     border: vars.$border;
-    border-radius: var(--card-frame-rds);
-    background-color: hsl(vars.$theme-bg-300);
+    border-radius: var(--card-frame-radius);
+    background-color: vars.$theme-bg-300;
 
     &-header,
     &-footer {
@@ -56,19 +66,19 @@ $card-stack-exclude: ();
     --card_p: 2;
     --card_rds: var(--card_frame_rds, 1.5);
 
-    --card-bg: var(--card-clr, #{vars.$theme-bg-200});
-    --card-fg: var(--card-clr-fg, #{vars.$theme-fg});
+    --card-bg: var(--card-color, #{vars.$theme-bg-200});
+    --card-fg: var(--card-color-fg, #{vars.$theme-fg});
 
-    /* on a solid color card, border and dividers use --card-clr-fg */
-    --card-bc: var(--card-clr-fg, #{vars.$border-color});
+    /* on a solid color card, border and dividers use --card-color-fg */
+    --card-border-color: var(--card-color-fg, #{vars.$border-color});
 
-    --card-p: calc(#{vars.$box-size} * var(--card_p));
-    --card-rds: calc(#{vars.$box-radius} * var(--card_rds));
+    --card-padding: calc(#{vars.$box-size} * var(--card_p));
+    --card-radius: calc(#{vars.$box-radius} * var(--card_rds));
 
-    color: hsl(var(--card-fg));
-    background-color: hsl(var(--card-bg));
-    border-radius: var(--card-rds);
-    border: vars.$border-width solid hsl(var(--card-bc));
+    color: var(--card-fg);
+    background-color: var(--card-bg);
+    border-radius: var(--card-radius);
+    border: vars.$border-width solid var(--card-border-color);
     overflow: hidden;
 
     display: inline-flex;
@@ -89,8 +99,8 @@ $card-stack-exclude: ();
         justify-content: space-between;
         gap: fn.space(2);
 
-        padding: var(--card-p);
-        border-bottom: vars.$border-width solid hsl(var(--card-bc));
+        padding: var(--card-padding);
+        border-bottom: vars.$border-width solid var(--card-border-color);
     }
 
     &-content {
@@ -99,7 +109,7 @@ $card-stack-exclude: ();
         flex-direction: column;
         gap: fn.space(2);
 
-        padding: var(--card-p);
+        padding: var(--card-padding);
     }
 
     &-footer {
@@ -108,9 +118,9 @@ $card-stack-exclude: ();
         justify-content: space-between;
         gap: fn.space(2);
 
-        padding: var(--card-p);
-        border-top: vars.$border-width solid hsl(var(--card-bc));
-        background-color: hsl(var(--card-fg) / 0.04);
+        padding: var(--card-padding);
+        border-top: vars.$border-width solid var(--card-border-color);
+        background-color: #{fn.alpha(var(--card-fg), 4%)};
     }
 
     &-media {
@@ -129,23 +139,23 @@ $card-stack-exclude: ();
 
     // variants
     &.soft {
-        --card-bg: var(--card-clr, #{vars.$theme-fg}) / 0.1;
-        --card-bc: var(--card-clr, #{vars.$theme-fg}) / 0.3;
-        --card-fg: var(--card-clr, #{vars.$theme-fg});
+        --card-bg: #{-tint(vars.$theme-fg, 10%)};
+        --card-border-color: #{-tint(vars.$theme-fg, 30%)};
+        --card-fg: #{-color(vars.$theme-fg)};
 
         border-color: transparent;
     }
 
     &.outline {
         --card-bg: #{vars.$transparent};
-        --card-bc: var(--card-clr, #{vars.$theme-fg}) / 0.8;
-        --card-fg: var(--card-clr, #{vars.$theme-fg});
+        --card-border-color: #{-tint(vars.$theme-fg, 80%)};
+        --card-fg: #{-color(vars.$theme-fg)};
     }
 
     &.faded {
-        --card-bg: var(--card-clr, #{vars.$theme-fg}) / 0.1;
-        --card-bc: var(--card-clr, #{vars.$theme-fg}) / 0.3;
-        --card-fg: var(--card-clr, #{vars.$theme-fg});
+        --card-bg: #{-tint(vars.$theme-fg, 10%)};
+        --card-border-color: #{-tint(vars.$theme-fg, 30%)};
+        --card-fg: #{-color(vars.$theme-fg)};
     }
 
     // hoverable (feedback per variant, since each variant owns --card-bg)
@@ -155,19 +165,19 @@ $card-stack-exclude: ();
 
     &.hoverable:hover,
     &.hoverable.hovered {
-        --card-bg: var(--card-clr, #{vars.$theme-bg-300}) / 0.9;
+        --card-bg: #{-tint(vars.$theme-bg-300, 90%)};
     }
 
     &.hoverable.soft:hover,
     &.hoverable.soft.hovered,
     &.hoverable.faded:hover,
     &.hoverable.faded.hovered {
-        --card-bg: var(--card-clr, #{vars.$theme-fg}) / 0.2;
+        --card-bg: #{-tint(vars.$theme-fg, 20%)};
     }
 
     &.hoverable.outline:hover,
     &.hoverable.outline.hovered {
-        --card-bg: var(--card-clr, #{vars.$theme-fg}) / 0.05;
+        --card-bg: #{-tint(vars.$theme-fg, 5%)};
     }
 
     // horizontal

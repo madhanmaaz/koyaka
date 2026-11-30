@@ -30,12 +30,12 @@ $field-states: "info", "success", "warning", "error";
 .field-title {
     font-size: 1rem;
     font-weight: 500;
-    color: hsl(vars.$theme-fg);
+    color: vars.$theme-fg;
 }
 
 .field-description {
     font-size: 0.875rem;
-    color: hsl(vars.$theme-fg-alt);
+    color: vars.$theme-fg-alt;
     line-height: 1.5;
 }
 
@@ -65,7 +65,7 @@ $field-states: "info", "success", "warning", "error";
 
     .help {
         font-size: 0.8125rem;
-        color: hsl(vars.$theme-fg-alt);
+        color: vars.$theme-fg-alt;
         line-height: 1.5;
     }
 
@@ -84,11 +84,11 @@ $field-states: "info", "success", "warning", "error";
     @each $name in $field-states {
         &.#{$name} {
             .help {
-                color: hsl(var(--#{$name}));
+                color: var(--#{$name});
             }
 
             :where(.input-group, .input, .select, .textarea) {
-                --input-bc: var(--#{$name});
+                --input-border-color: var(--#{$name});
             }
         }
     }

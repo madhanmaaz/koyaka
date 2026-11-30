@@ -1,6 +1,7 @@
 import { createCleanup } from "../helpers/cleanup.js";
 import {
     classListAdd,
+    classListContains,
     classListRemove,
     querySelector,
     setKoyaka,
@@ -16,6 +17,7 @@ export function popoverHandler(popover) {
     if (!content) return;
 
     const onCleanup = createCleanup(popover);
+    const isHoverable = classListContains(popover, "hoverable");
 
     const engine = new FloatingEngine({
         name: "popover",
@@ -39,20 +41,39 @@ export function popoverHandler(popover) {
         },
     });
 
+    function openPopover() {
+        engine.mount();
+        engine.applyPosition();
+    }
+
+    function closePopover() {
+        engine.unmount();
+    }
+
     onCleanup(
         addEvent(trigger, "click", (e) => {
             if (engine.mounted) {
-                engine.unmount();
+                closePopover();
             } else {
-                engine.mount();
-                engine.applyPosition();
+                openPopover();
             }
         }),
     );
 
+    if (isHoverable) {
+        onCleanup(
+            addEvent(trigger, "mouseenter", (e) => {
+                openPopover();
+            }),
+            addEvent(trigger, "mouseleave", (e) => {
+                closePopover();
+            }),
+        );
+    }
+
     setKoyaka(popover, {
-        open: () => engine.mount(),
-        close: () => engine.unmount(),
+        open: () => openPopover(),
+        close: () => closePopover(),
         isOpen: () => engine.mounted,
     });
 }

@@ -2,31 +2,30 @@
 
 $tokens: (
     // spacing
-    "sp": 0.25rem,
+    "space": 0.25rem,
 
     // sizes
-    "box-sz": 0.5rem,
-    "field-sz": 0.25rem,
-    "ctrl-sz": 0.25rem,
+    "box-size": 0.5rem,
+    "field-size": 0.25rem,
+    "control-size": 0.25rem,
 
     // radius
-    "box-rds": 0.5rem,
-    "field-rds": 0.25rem,
-    "ctrl-rds": 0.125rem,
+    "box-radius": 0.5rem,
+    "field-radius": 0.25rem,
+    "control-radius": 0.125rem,
 
     // borders
-    "bw": 1px,
-    "ow": 2px,
-    "bc": "var(--fg) / 0.11",
-    "border": "var(--bw) solid hsl(var(--bc))",
-    "outline": "var(--ow) solid hsl(var(--fg-alt))",
-    "transparent": "0 0% 0% / 0",
+    "border-width": 1px,
+    "outline-width": 2px,
+    "border-color": "color-mix(in oklch, var(--fg) 11%, transparent)",
+    "border": "var(--border-width) solid var(--border-color)",
+    "outline": "var(--outline-width) solid var(--fg-alt)",
 
     // fonts
-    "ff":
-        'var(--app-ff, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji")',
-    "ff-mono":
-        'var(--app-ff-mono, ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace)',
+    "font-family":
+        'ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
+    "font-family-mono":
+        'ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace',
 );
 
 @function -ref($name) {
@@ -37,25 +36,25 @@ $tokens: (
     @return var(--#{$name});
 }
 
-$spacing: -ref("sp");
+$spacing: -ref("space");
 
-$box-size: -ref("box-sz");
-$field-size: -ref("field-sz");
-$ctrl-size: -ref("ctrl-sz");
+$box-size: -ref("box-size");
+$field-size: -ref("field-size");
+$ctrl-size: -ref("control-size");
 
-$box-radius: -ref("box-rds");
-$field-radius: -ref("field-rds");
-$ctrl-radius: -ref("ctrl-rds");
+$box-radius: -ref("box-radius");
+$field-radius: -ref("field-radius");
+$ctrl-radius: -ref("control-radius");
 
-$border-width: -ref("bw");
-$outline-width: -ref("ow");
-$border-color: -ref("bc");
+$border-width: -ref("border-width");
+$outline-width: -ref("outline-width");
+$border-color: -ref("border-color");
 $border: -ref("border");
 $outline: -ref("outline");
-$transparent: -ref("transparent");
+$transparent: transparent;
 
-$font-family: -ref("ff");
-$font-family-mono: -ref("ff-mono");
+$font-family: -ref("font-family");
+$font-family-mono: -ref("font-family-mono");
 
 // z-index
 $z-index: (

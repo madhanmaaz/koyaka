@@ -1,4 +1,6 @@
-// element (e.g. `hsl(var(--bg-100) / 0.6)`) to be visible.
+// Frosted-glass effect. It needs a semi-transparent background on the same
+// element to be visible, e.g. `color-mix(in oklch, var(--bg-100) 60%, transparent)`
+// or `fn.alpha(var(--bg-100), 60%)` in Sass.
 
 .blur {
     --blur-amount: 22px;

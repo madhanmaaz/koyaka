@@ -38,11 +38,11 @@ $section-sizes: (
 @mixin section-size($size) {
     $steps: fn.require($section-sizes, $size);
 
-    --section-py: #{fn.require($steps, "base")};
+    --section-padding-y: #{fn.require($steps, "base")};
 
     @each $bp in ("sm", "md", "lg") {
         @include mixins.breakpoint-up($bp) {
-            --section-py: #{fn.require($steps, $bp)};
+            --section-padding-y: #{fn.require($steps, $bp)};
         }
     }
 }
@@ -51,7 +51,7 @@ $section-sizes: (
     @include section-size("md");
 
     width: 100%;
-    padding-block: var(--section-py);
+    padding-block: var(--section-padding-y);
 
     // sizes
     @include mixins.each-size($section-sizes) using ($name, $value) {

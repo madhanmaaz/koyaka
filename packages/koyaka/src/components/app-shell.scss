@@ -6,18 +6,18 @@
 @mixin pane-hidden {
     width: 0;
     opacity: 0;
-    padding: 0 !important;
+    padding-inline: 0;
     overflow: hidden;
     pointer-events: none;
     visibility: hidden;
 
     // visibility flips after the width animation finishes
     transition:
-        width var(--app-shell-speed) ease,
-        opacity var(--app-shell-speed) ease,
-        margin var(--app-shell-speed) ease,
-        padding var(--app-shell-speed) ease,
-        visibility 0s linear var(--app-shell-speed);
+        width var(--app-shell-duration) ease,
+        opacity var(--app-shell-duration) ease,
+        margin var(--app-shell-duration) ease,
+        padding var(--app-shell-duration) ease,
+        visibility 0s linear var(--app-shell-duration);
 
     // cancel the flex gap so no empty strip is left behind
     &:first-child {
@@ -36,20 +36,20 @@
     z-index: fn.zindex("app-shell-header");
     height: auto;
 
-    background-color: hsl(#{vars.$theme-bg-100});
+    background-color: vars.$theme-bg-100;
 
     // closed: off-screen and not focusable
     visibility: hidden;
     pointer-events: none;
     transition:
-        transform var(--app-shell-speed) ease,
-        visibility 0s linear var(--app-shell-speed);
+        transform var(--app-shell-duration) ease,
+        visibility 0s linear var(--app-shell-duration);
 
     // placement: left (default)
     inset-block: 0;
     left: 0;
     width: 100%;
-    max-width: var(--app-shell-sheet-w);
+    max-width: var(--app-shell-sheet-width);
     border-right: vars.$border;
     transform: translateX(-100%);
 
@@ -88,7 +88,7 @@
         visibility: visible;
         pointer-events: auto;
         transition:
-            transform var(--app-shell-speed) ease,
+            transform var(--app-shell-duration) ease,
             visibility 0s;
     }
 }
@@ -101,18 +101,18 @@
 //   (default)   the pane stays in the layout and takes space from main
 //   .pane-sheet    the pane slides in over the page (.right, .top, .bottom; left by default)
 .app-shell {
-    --app-shell-header-h: 3.5rem;
+    --app-shell-header-height: 3.5rem;
     --app-shell-gap: #{fn.space(2)};
-    --app-shell-speed: 300ms;
-    --app-shell-pane-w: 16rem;
-    --app-shell-sheet-w: 18.75rem;
-    --app-shell-pane-h: calc(
-        100vh - var(--app-shell-header-h) - (var(--app-shell-gap) * 2)
+    --app-shell-duration: 300ms;
+    --app-shell-pane-width: 16rem;
+    --app-shell-sheet-width: 18.75rem;
+    --app-shell-pane-height: calc(
+        100vh - var(--app-shell-header-height) - (var(--app-shell-gap) * 2)
     );
 
     @supports (height: 100dvh) {
-        --app-shell-pane-h: calc(
-            100dvh - var(--app-shell-header-h) - (var(--app-shell-gap) * 2)
+        --app-shell-pane-height: calc(
+            100dvh - var(--app-shell-header-height) - (var(--app-shell-gap) * 2)
         );
     }
 
@@ -157,14 +157,14 @@
     }
 
     &-pane {
-        width: var(--app-shell-pane-w);
+        width: var(--app-shell-pane-width);
         flex-shrink: 0;
 
         transition:
-            width var(--app-shell-speed) ease,
-            opacity var(--app-shell-speed) ease,
-            margin var(--app-shell-speed) ease,
-            padding var(--app-shell-speed) ease;
+            width var(--app-shell-duration) ease,
+            opacity var(--app-shell-duration) ease,
+            margin var(--app-shell-duration) ease,
+            padding var(--app-shell-duration) ease;
 
         // hidden at every size
         &.collapsed {
@@ -186,7 +186,7 @@
             position: sticky;
             top: 0;
             z-index: fn.zindex("app-shell-header");
-            height: var(--app-shell-header-h);
+            height: var(--app-shell-header-height);
         }
 
         > .app-shell-content {
@@ -195,10 +195,10 @@
 
         > :where(.app-shell-content) > .app-shell-pane {
             position: sticky;
-            top: calc(var(--app-shell-header-h) + var(--app-shell-gap));
+            top: calc(var(--app-shell-header-height) + var(--app-shell-gap));
             z-index: 1;
 
-            height: var(--app-shell-pane-h);
+            height: var(--app-shell-pane-height);
         }
 
         > :where(.app-shell-content) > .app-shell-pane:not(.collapsed) {

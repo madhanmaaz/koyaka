@@ -13,10 +13,10 @@ $sheet-sizes: (
 .sheet {
     @extend %overlay;
 
-    --overlay-speed: 0.3s;
+    --overlay-duration: 0.3s;
 
-    --sheet-max-w: 24rem;
-    --sheet-max-h: 100dvh;
+    --sheet-max-width: 24rem;
+    --sheet-max-height: 100dvh;
 
     // slide-from offsets (default: left)
     --sheet-x: -100%;
@@ -27,29 +27,29 @@ $sheet-sizes: (
     justify-content: flex-start;
 
     > .overlay-content {
-        max-width: var(--sheet-max-w);
-        max-height: var(--sheet-max-h);
+        max-width: var(--sheet-max-width);
+        max-height: var(--sheet-max-height);
 
         border-right: vars.$border;
-        background-color: hsl(#{vars.$theme-bg-200});
+        background-color: vars.$theme-bg-200;
 
         will-change: transform;
     }
 
     &.active > .overlay-content {
-        animation: sheet-in var(--overlay-speed) var(--overlay-ease-out)
+        animation: sheet-in var(--overlay-duration) var(--overlay-ease-out)
             forwards;
     }
 
     &.closing > .overlay-content {
-        animation: sheet-out var(--overlay-speed) var(--overlay-ease-in)
+        animation: sheet-out var(--overlay-duration) var(--overlay-ease-in)
             forwards;
     }
 
     // sizes
     @include mixins.each-size($sheet-sizes) using ($name, $width) {
         > .overlay-content {
-            --sheet-max-w: #{$width};
+            --sheet-max-width: #{$width};
         }
     }
 
@@ -70,7 +70,7 @@ $sheet-sizes: (
         --sheet-x: 0%;
 
         > .overlay-content {
-            --sheet-max-w: 100%;
+            --sheet-max-width: 100%;
 
             border-right: none;
         }
@@ -99,6 +99,14 @@ $sheet-sizes: (
     // reduced motion: keep the fade, drop the slide
     @include mixins.reduced-motion {
         --overlay-motion: 0;
+    }
+
+    @include mixins.rtl {
+        --sheet-x: 100%;
+
+        &.right {
+            --sheet-x: -100%;
+        }
     }
 }
 

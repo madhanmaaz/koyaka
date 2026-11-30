@@ -1,10 +1,11 @@
 @use "../abstracts/variables" as vars;
+@use "../abstracts/functions" as fn;
 
 // Scrollbar thumb is invisible until the element is hovered or focused.
 // Content stays scrollable at all times; only the thumb fades in.
 .scrollbar-hover {
-    --scrollbar-thumb: hsl(vars.$theme-fg / 0.3);
-    --scrollbar-thumb-hover: hsl(vars.$theme-fg / 0.5);
+    --scrollbar-thumb: #{fn.alpha(vars.$theme-fg, 30%)};
+    --scrollbar-thumb-hover: #{fn.alpha(vars.$theme-fg, 50%)};
 
     overflow: auto;
     scrollbar-width: thin;

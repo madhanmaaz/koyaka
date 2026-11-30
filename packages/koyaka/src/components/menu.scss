@@ -30,6 +30,11 @@ $menu-sizes: (
     ),
 );
 
+// the menu color at a given opacity
+@function -tint($percent) {
+    @return fn.alpha(var(--menu-color), $percent);
+}
+
 @mixin menu-size($size) {
     $props: fn.require($menu-sizes, $size);
 
@@ -47,17 +52,17 @@ $menu-sizes: (
 .menu {
     @include menu-size("md");
 
-    --menu-item-p: calc(#{vars.$field-size} * var(--menu_item_p));
-    --menu-item-rds: calc(#{vars.$field-radius} * var(--menu_item_rds));
-    --menu-item-fs: calc(1rem * var(--menu_item_fs));
+    --menu-item-padding: calc(#{vars.$field-size} * var(--menu_item_p));
+    --menu-item-radius: calc(#{vars.$field-radius} * var(--menu_item_rds));
+    --menu-item-font-size: calc(1rem * var(--menu_item_fs));
     --menu-gap: #{fn.space(0.5)};
 
-    --menu-clr: #{vars.$theme-fg};
-    --menu-clr-fg: #{vars.$theme-bg-100};
+    --menu-color: #{vars.$theme-fg};
+    --menu-color-fg: #{vars.$theme-bg-100};
 
     --menu-item-bg: #{vars.$transparent};
     --menu-item-fg: #{vars.$theme-fg};
-    --menu-item-bc: #{vars.$transparent};
+    --menu-item-border-color: #{vars.$transparent};
 
     @extend %menu-base;
 
@@ -68,15 +73,15 @@ $menu-sizes: (
         gap: fn.space(2);
 
         width: 100%;
-        padding: var(--menu-item-p);
+        padding: var(--menu-item-padding);
 
-        color: hsl(var(--menu-item-fg));
-        background-color: hsl(var(--menu-item-bg));
-        border-radius: var(--menu-item-rds);
-        border: vars.$border-width solid hsl(var(--menu-item-bc));
+        color: var(--menu-item-fg);
+        background-color: var(--menu-item-bg);
+        border-radius: var(--menu-item-radius);
+        border: vars.$border-width solid var(--menu-item-border-color);
 
         line-height: 1.215;
-        font-size: var(--menu-item-fs);
+        font-size: var(--menu-item-font-size);
         font-family: inherit;
 
         cursor: pointer;
@@ -90,8 +95,8 @@ $menu-sizes: (
             opacity 0.12s ease;
 
         svg {
-            width: var(--menu-item-fs);
-            height: var(--menu-item-fs);
+            width: var(--menu-item-font-size);
+            height: var(--menu-item-font-size);
 
             &:not([fill="none"]) {
                 fill: currentColor;
@@ -99,11 +104,11 @@ $menu-sizes: (
         }
 
         &:not(.active):hover {
-            --menu-item-bg: var(--menu-clr) / 0.07;
+            --menu-item-bg: #{-tint(7%)};
         }
 
         &:not(.active):active {
-            --menu-item-bg: var(--menu-clr) / 0.1;
+            --menu-item-bg: #{-tint(10%)};
         }
 
         &:focus-visible {
@@ -112,47 +117,48 @@ $menu-sizes: (
 
         &.checked::before {
             content: "\2714";
-            width: calc(var(--menu-item-p) * 1.5);
-            height: calc(var(--menu-item-p) * 1.5);
-            color: hsl(var(--menu-clr));
+            width: calc(var(--menu-item-padding) * 1.5);
+            height: calc(var(--menu-item-padding) * 1.5);
+            color: var(--menu-color);
             margin-top: -0.25rem;
         }
 
         &.active {
-            --menu-item-bg: var(--menu-clr);
-            --menu-item-fg: var(--menu-clr-fg);
+            --menu-item-bg: var(--menu-color);
+            --menu-item-fg: var(--menu-color-fg);
 
             &.soft {
-                --menu-item-bg: var(--menu-clr) / 0.1;
-                --menu-item-fg: var(--menu-clr);
+                --menu-item-bg: #{-tint(10%)};
+                --menu-item-fg: var(--menu-color);
             }
 
             &.outline {
                 --menu-item-bg: #{vars.$transparent};
-                --menu-item-fg: var(--menu-clr);
-                --menu-item-bc: var(--menu-clr) / 0.8;
+                --menu-item-fg: var(--menu-color);
+                --menu-item-border-color: #{-tint(80%)};
             }
 
             &.faded {
-                --menu-item-bg: var(--menu-clr) / 0.1;
-                --menu-item-fg: var(--menu-clr);
-                --menu-item-bc: var(--menu-clr) / 0.3;
+                --menu-item-bg: #{-tint(10%)};
+                --menu-item-fg: var(--menu-color);
+                --menu-item-border-color: #{-tint(30%)};
             }
         }
 
         &.danger {
-            --menu-clr: #{vars.$theme-error};
-            --menu-clr-fg: #{vars.$theme-error-fg};
-            --menu-item-fg: var(--menu-clr);
+            --menu-color: #{vars.$theme-error};
+            --menu-color-fg: #{vars.$theme-error-fg};
+            --menu-item-fg: var(--menu-color);
         }
     }
 
     // menu-label
     &-label {
-        padding: calc(var(--menu-item-p) * 0.5) calc(var(--menu-item-p));
+        padding: calc(var(--menu-item-padding) * 0.5)
+            calc(var(--menu-item-padding));
 
-        color: hsl(vars.$theme-fg-alt);
-        font-size: calc(var(--menu-item-fs) - 0.14rem);
+        color: vars.$theme-fg-alt;
+        font-size: calc(var(--menu-item-font-size) - 0.14rem);
         font-weight: 600;
         text-transform: capitalize;
         letter-spacing: 0.05em;
@@ -192,7 +198,7 @@ $menu-sizes: (
     }
 
     &-description {
-        font-size: calc(var(--menu-item-fs) - 0.125rem);
+        font-size: calc(var(--menu-item-font-size) - 0.125rem);
         line-height: 1.4;
         white-space: normal;
         color: inherit;
@@ -242,12 +248,12 @@ $menu-sizes: (
 
         position: absolute;
         top: 50%;
-        inset-inline-end: var(--menu-item-p);
+        inset-inline-end: var(--menu-item-padding);
         flex-shrink: 0;
     }
 
     details[open] > summary.menu-action {
-        --menu-item-bg: var(--menu-clr) / 0.07;
+        --menu-item-bg: #{-tint(7%)};
 
         &::after {
             transform: translateY(-50%) rotate(225deg);
@@ -269,18 +275,18 @@ $menu-sizes: (
 
         border-width: fn.to-rem(2px) fn.to-rem(2px) 0 0;
         border-style: solid;
-        border-color: hsl(var(--menu-item-fg) / 0.5);
+        border-color: #{fn.alpha(var(--menu-item-fg), 50%)};
         border-radius: fn.to-rem(2px);
     }
 
     .menu-popover:not(.hoverable) > .menu-popover-trigger::after {
         border-width: fn.to-rem(2px);
-        border-top-color: hsl(var(--menu-item-fg));
-        border-right-color: hsl(var(--menu-item-fg));
+        border-top-color: var(--menu-item-fg);
+        border-right-color: var(--menu-item-fg);
     }
 
     .menu-popover.active > .menu-popover-trigger {
-        --menu-item-bg: var(--menu-clr) / 0.07;
+        --menu-item-bg: #{-tint(7%)};
     }
 
     .menu-popover-content {
@@ -299,7 +305,7 @@ $menu-sizes: (
         border: vars.$border;
         padding: calc(#{vars.$box-size} * 0.5);
         border-radius: calc(#{vars.$box-radius} * 1.5);
-        background-color: hsl(vars.$theme-bg-200);
+        background-color: vars.$theme-bg-200;
     }
 
     // horizontal layout

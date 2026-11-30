@@ -11,7 +11,7 @@ import {
 } from "solid-js";
 import type { JSX, ParentProps } from "solid-js";
 
-import { cn, getAnimations, lockScroll, unlockScroll } from "../helpers/utils";
+import { cn, getAnimations, lockScroll } from "../helpers/utils";
 import { globalEscapeStack } from "../helpers/escapeStack";
 import { addGlobalEvent } from "../helpers/events";
 
@@ -227,8 +227,7 @@ function OverlayEngine(props: ParentProps<OverlayEngineProps>) {
     createEffect(() => {
         if (!isActive()) return;
 
-        lockScroll();
-        onCleanup(unlockScroll);
+        onCleanup(lockScroll());
     });
 
     // listeners, escape stack and focus follow the state

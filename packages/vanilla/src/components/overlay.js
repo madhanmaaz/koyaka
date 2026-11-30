@@ -1,14 +1,4 @@
-import {
-    classListContains,
-    getAttribute,
-    getDataset,
-    getKoyaka,
-    querySelector,
-    setAttribute,
-    setKoyaka,
-} from "../helpers/dom.js";
-import { addEvent } from "../helpers/events.js";
-import { createCleanup } from "../helpers/cleanup.js";
+import { classListContains, setAttribute, setKoyaka } from "../helpers/dom.js";
 import { OverlayEngine } from "../shared/overlayEngine.js";
 
 export function overlayHandler(overlay) {
@@ -29,25 +19,4 @@ export function overlayHandler(overlay) {
     if (classListContains(overlay, "active")) {
         engine.mount({ silent: true });
     }
-}
-
-export function overlayTriggerHandler(trigger) {
-    const selector = getDataset(trigger, "targetOverlay");
-    if (!selector) return;
-
-    const onCleanup = createCleanup(trigger);
-    setAttribute(trigger, "aria-haspopup", "dialog");
-
-    onCleanup(
-        addEvent(trigger, "click", (e) => {
-            if (getAttribute(trigger, "href", "").startsWith("#")) {
-                e.preventDefault();
-            }
-
-            const overlay = querySelector(selector);
-            if (!overlay) return;
-
-            getKoyaka(overlay).toggle?.();
-        }),
-    );
 }

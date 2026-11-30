@@ -37,8 +37,8 @@ $accordion-sizes: (
 .accordion {
     @include accordion-size("md");
 
-    --accordion-p: calc(#{vars.$box-size} * var(--accordion_p));
-    --accordion-fs: calc(1rem * var(--accordion_fs));
+    --accordion-padding: calc(#{vars.$box-size} * var(--accordion_p));
+    --accordion-font-size: calc(1rem * var(--accordion_fs));
     --accordion-icon-offset: 0.8rem;
 
     display: flex;
@@ -69,12 +69,12 @@ $accordion-sizes: (
 
         position: relative;
         width: 100%;
-        padding-block: var(--accordion-p);
+        padding-block: var(--accordion-padding);
         padding-inline-end: 1.5rem;
 
-        color: hsl(vars.$theme-fg);
+        color: vars.$theme-fg;
         text-align: start;
-        font-size: var(--accordion-fs);
+        font-size: var(--accordion-font-size);
         font-weight: 500;
         font-family: inherit;
 
@@ -101,9 +101,9 @@ $accordion-sizes: (
     }
 
     .accordion-body {
-        color: hsl(var(--base-fg-alt));
-        padding-bottom: var(--accordion-p);
-        font-size: var(--accordion-fs);
+        color: vars.$theme-fg-alt;
+        padding-bottom: var(--accordion-padding);
+        font-size: var(--accordion-font-size);
     }
 
     // surface & split
@@ -117,7 +117,7 @@ $accordion-sizes: (
     }
 
     &:where(.surface, .split) > .accordion-item {
-        padding-inline: var(--accordion-p);
+        padding-inline: var(--accordion-padding);
     }
 
     &.split {
@@ -156,8 +156,8 @@ $accordion-sizes: (
         width: 0.45rem;
         height: 0.45rem;
 
-        border-right: vars.$border-width solid hsl(vars.$theme-fg-alt);
-        border-bottom: vars.$border-width solid hsl(vars.$theme-fg-alt);
+        border-right: vars.$border-width solid vars.$theme-fg-alt;
+        border-bottom: vars.$border-width solid vars.$theme-fg-alt;
 
         transform: translateY(-50%) rotate(var(--accordion-icon-rotate));
         transition: transform 0.2s ease;
@@ -175,7 +175,7 @@ $accordion-sizes: (
         width: 0.625rem;
         height: 0.125rem;
 
-        background-color: hsl(vars.$theme-fg-alt);
+        background-color: vars.$theme-fg-alt;
         transform: translateY(-50%);
 
         transition:

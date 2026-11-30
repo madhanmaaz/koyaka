@@ -14,8 +14,8 @@ $radial-sizes: (
 .radial-progress {
     --radial-progress-size: #{fn.require($radial-sizes, "md")};
     --radial-progress-thickness: 2.5;
-    --radial-progress-bg: var(--radial-progress-clr, #{vars.$theme-fg});
-    --radial-progress-speed: 1.5s;
+    --radial-progress-bg: var(--radial-progress-color, #{vars.$theme-fg});
+    --radial-progress-duration: 1.5s;
     --value: 0;
 
     position: relative;
@@ -23,7 +23,7 @@ $radial-sizes: (
     height: var(--radial-progress-size);
 
     @include mixins.reduced-motion {
-        --radial-progress-speed: 4s;
+        --radial-progress-duration: 4s;
     }
 
     svg {
@@ -39,11 +39,11 @@ $radial-sizes: (
     }
 
     .radial-track {
-        stroke: hsl(var(--radial-progress-bg) / 0.15);
+        stroke: #{fn.alpha(var(--radial-progress-bg), 15%)};
     }
 
     .radial-fill {
-        stroke: hsl(var(--radial-progress-bg));
+        stroke: var(--radial-progress-bg);
         stroke-linecap: round;
 
         // needs pathLength="100" on the circle
@@ -65,13 +65,14 @@ $radial-sizes: (
         align-items: center;
         justify-content: center;
 
-        color: hsl(var(--radial-progress-bg));
+        color: var(--radial-progress-bg);
         font-weight: 700;
         font-size: calc(var(--radial-progress-size) * 0.18);
     }
 
     &.indeterminate .radial-fill {
-        animation: radial-spin var(--radial-progress-speed) ease-in-out infinite;
+        animation: radial-spin var(--radial-progress-duration) ease-in-out
+            infinite;
     }
 
     // colors

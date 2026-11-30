@@ -1,61 +1,64 @@
 @use "../abstracts/mixins";
 
-.theme-dusk,
 [data-theme="dusk"] {
     color-scheme: dark;
 
-    --box-sz: 0.55rem;
-    --field-sz: 0.3rem;
-    --ctrl-sz: 0.3rem;
+    // soft and roomy
+    --box-size: 0.55rem;
+    --field-size: 0.3rem;
+    --control-size: 0.3rem;
 
-    --box-rds: 0.75rem;
-    --field-rds: 0.4rem;
-    --ctrl-rds: 0.25rem;
+    --box-radius: 0.875rem;
+    --field-radius: 0.5rem;
+    --control-radius: 0.375rem;
 
     @include mixins.create-theme(
         (
             bg: (
-                240 8% 7%,
-                240 8% 9%,
-                240 8% 12%,
-                240 8% 16%,
+                oklch(0.17 0.02 270),
+                oklch(0.2 0.022 270),
+                oklch(0.235 0.024 270),
+                oklch(0.275 0.026 270),
             ),
             fg: (
-                228 14% 93%,
-                240 6% 64%,
+                oklch(0.94 0.012 270),
+                oklch(0.68 0.025 270),
             ),
             primary: (
-                235 100% 81%,
-                235 30% 15%,
+                oklch(0.8 0.098 275),
+                oklch(0.2 0.05 275),
             ),
             secondary: (
-                235 100% 90%,
-                235 25% 20%,
+                oklch(0.88 0.058 280),
+                oklch(0.24 0.04 280),
             ),
             accent: (
-                173 100% 41%,
-                133 40% 15%,
+                oklch(0.78 0.13 185),
+                oklch(0.2 0.036 185),
             ),
             neutral: (
-                220 10% 60%,
-                220 15% 15%,
+                oklch(0.64 0.03 255),
+                oklch(0.2 0.015 255),
             ),
             info: (
-                199 100% 57%,
-                199 60% 15%,
+                oklch(0.76 0.13 235),
+                oklch(0.2 0.04 235),
             ),
             success: (
-                133 54% 53%,
-                133 40% 15%,
+                oklch(0.76 0.15 150),
+                oklch(0.2 0.04 150),
             ),
             warning: (
-                43 100% 58%,
-                43 60% 15%,
+                oklch(0.84 0.15 85),
+                oklch(0.22 0.04 85),
             ),
             error: (
-                353 100% 69%,
-                353 50% 20%,
+                oklch(0.72 0.17 10),
+                oklch(0.2 0.05 10),
             ),
         )
     );
+
+    // periwinkle focus ring
+    --outline: var(--outline-width) solid var(--primary);
 }

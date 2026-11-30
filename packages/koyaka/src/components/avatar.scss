@@ -48,13 +48,14 @@ $avatar-statuses: (
 .avatar {
     @include avatar-size("md");
 
-    --avatar-bg: var(--avatar-clr, #{vars.$theme-bg-300});
-    --avatar-fg: var(--avatar-clr-fg, #{vars.$theme-fg-alt});
+    --avatar-bg: var(--avatar-color, #{vars.$theme-bg-300});
+    --avatar-fg: var(--avatar-color-fg, #{vars.$theme-fg-alt});
 
     --avatar-size: calc(1rem * var(--avatar_size));
-    --avatar-fs: calc(1rem * var(--avatar_fs));
-    --avatar-rds: calc(#{vars.$ctrl-radius} * var(--avatar_rds));
+    --avatar-font-size: calc(1rem * var(--avatar_fs));
+    --avatar-radius: calc(#{vars.$ctrl-radius} * var(--avatar_rds));
     --avatar-status: #{vars.$theme-neutral};
+    --avatar-ring: #{vars.$theme-bg-100};
 
     flex-shrink: 0;
     display: inline-flex;
@@ -64,13 +65,14 @@ $avatar-statuses: (
     position: relative;
     width: var(--avatar-size);
     height: var(--avatar-size);
+    isolation: isolate;
 
     user-select: none;
     line-height: 1;
 
-    background-color: hsl(var(--avatar-bg));
-    color: hsl(var(--avatar-fg));
-    border-radius: var(--avatar-rds);
+    background-color: var(--avatar-bg);
+    color: var(--avatar-fg);
+    border-radius: var(--avatar-radius);
 
     &:focus-visible {
         outline: vars.$outline;
@@ -84,7 +86,7 @@ $avatar-statuses: (
         align-items: center;
         justify-content: center;
 
-        font-size: var(--avatar-fs);
+        font-size: var(--avatar-font-size);
         font-weight: 600;
         letter-spacing: 0.02em;
     }
@@ -98,7 +100,7 @@ $avatar-statuses: (
 
         object-fit: cover;
         border-radius: inherit;
-        background-color: hsl(var(--avatar-bg));
+        background-color: var(--avatar-bg);
     }
 
     // status dot: hidden until a status-* class adds `content`
@@ -107,14 +109,14 @@ $avatar-statuses: (
         bottom: 0;
         inset-inline-end: 0;
 
-        background-color: hsl(var(--avatar-status));
+        background-color: var(--avatar-status);
         width: calc(var(--avatar-size) * 0.28);
         height: calc(var(--avatar-size) * 0.28);
         min-width: 0.5rem;
         min-height: 0.5rem;
 
         border-radius: 50%;
-        box-shadow: 0 0 0 vars.$outline-width hsl(vars.$theme-bg-100);
+        box-shadow: 0 0 0 vars.$outline-width var(--avatar-ring);
         z-index: 1;
     }
 
@@ -135,31 +137,27 @@ $avatar-statuses: (
 }
 
 .avatar-group {
-    --avatar-group-ring: #{vars.$theme-bg-100};
+    --avatar-group-lift: 0.2rem;
 
     display: inline-flex;
     flex-direction: row;
+    isolation: isolate;
 
     .avatar {
-        z-index: 1;
         transition: transform 0.2s ease;
+
+        &:not(:first-child) {
+            margin-inline-start: calc(var(--avatar-size) * -0.3);
+            box-shadow: 0 0 0 vars.$outline-width var(--avatar-ring);
+        }
+
+        &:where(:hover, :focus-visible) {
+            z-index: 1;
+            transform: translateY(calc(var(--avatar-group-lift) * -1));
+        }
 
         @include mixins.reduced-motion {
             transition: none;
         }
-    }
-
-    .avatar:not(:first-child) {
-        margin-inline-start: calc(var(--avatar-size) * -0.3);
-        box-shadow: 0 0 0 vars.$outline-width hsl(var(--avatar-group-ring));
-    }
-
-    .avatar:hover,
-    .avatar:focus-visible {
-        z-index: 2;
-    }
-
-    .avatar:hover {
-        transform: translateY(-0.2rem);
     }
 }

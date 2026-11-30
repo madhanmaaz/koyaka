@@ -3,7 +3,7 @@ const version = __APP_VERSION__;
 import { accordionHandler } from "./components/accordion.js";
 import { avatarHandler } from "./components/avatar.js";
 import { menuHandler, contextMenuHandler } from "./components/menu.js";
-import { overlayHandler, overlayTriggerHandler } from "./components/overlay.js";
+import { overlayHandler } from "./components/overlay.js";
 import { popoverHandler } from "./components/popover.js";
 import { sliderHandler } from "./components/slider.js";
 import { tabsHandler } from "./components/tabs.js";
@@ -31,7 +31,6 @@ const componentRegistry = {
     "[data-target-context-menu]": contextMenuHandler,
     ".modal": overlayHandler,
     ".sheet": overlayHandler,
-    "[data-target-overlay]": overlayTriggerHandler,
     ".popover": popoverHandler,
     ":not(input).slider": sliderHandler,
     ".tabs": tabsHandler,

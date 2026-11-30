@@ -41,9 +41,9 @@ $list-sizes: (
 .list {
     @include list-size("md");
 
-    --list-item-py: calc(#{vars.$field-size} * var(--list_item_py));
-    --list-item-px: calc(#{vars.$field-size} * var(--list_item_px));
-    --list-item-fs: calc(1rem * var(--list_item_fs));
+    --list-item-padding-y: calc(#{vars.$field-size} * var(--list_item_py));
+    --list-item-padding-x: calc(#{vars.$field-size} * var(--list_item_px));
+    --list-item-font-size: calc(1rem * var(--list_item_fs));
     --list-item-bg: #{vars.$transparent};
     --list-item-fg: #{vars.$theme-fg};
 
@@ -52,10 +52,10 @@ $list-sizes: (
     border-radius: calc(#{vars.$box-radius} * 1.5);
 
     &-item {
-        background-color: hsl(var(--list-item-bg));
-        color: hsl(var(--list-item-fg));
-        padding: var(--list-item-py) var(--list-item-px);
-        font-size: var(--list-item-fs);
+        background-color: var(--list-item-bg);
+        color: var(--list-item-fg);
+        padding: var(--list-item-padding-y) var(--list-item-padding-x);
+        font-size: var(--list-item-font-size);
         text-align: start;
 
         display: flex;
@@ -87,8 +87,8 @@ $list-sizes: (
 
     &-label {
         flex-shrink: 0;
-        padding: var(--list-item-py) var(--list-item-px);
-        color: hsl(vars.$theme-fg-alt);
+        padding: var(--list-item-padding-y) var(--list-item-padding-x);
+        color: vars.$theme-fg-alt;
         font-size: 0.75rem;
         font-weight: 600;
         letter-spacing: 0.04em;
@@ -117,7 +117,7 @@ $list-sizes: (
         align-items: center;
         gap: fn.space(3);
 
-        color: hsl(vars.$theme-fg-alt);
+        color: vars.$theme-fg-alt;
         font-size: 0.8125rem;
     }
 
@@ -128,7 +128,7 @@ $list-sizes: (
 
     &-description {
         font-size: 0.8125rem;
-        color: hsl(vars.$theme-fg-alt);
+        color: vars.$theme-fg-alt;
         line-height: 1.5;
         overflow-wrap: anywhere;
     }
@@ -141,7 +141,7 @@ $list-sizes: (
 
     @media (hover: hover) {
         &.hoverable &-item:hover {
-            --list-item-bg: #{vars.$theme-fg} / 0.06;
+            --list-item-bg: #{fn.alpha(vars.$theme-fg, 6%)};
         }
 
         &.split.hoverable &-item:hover {
@@ -150,7 +150,7 @@ $list-sizes: (
     }
 
     &.hoverable &-item:active {
-        --list-item-bg: #{vars.$theme-fg} / 0.1;
+        --list-item-bg: #{fn.alpha(vars.$theme-fg, 10%)};
     }
 
     &.split.hoverable &-item:active {
@@ -158,7 +158,7 @@ $list-sizes: (
     }
 
     &.surface {
-        background-color: hsl(vars.$theme-bg-200);
+        background-color: vars.$theme-bg-200;
         border: vars.$border;
         overflow: hidden;
     }

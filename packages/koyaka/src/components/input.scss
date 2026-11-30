@@ -35,6 +35,16 @@ $input-sizes: (
     ),
 );
 
+// the color class source, or a fallback when no color class is set
+@function -color($fallback) {
+    @return var(--input-color, #{$fallback});
+}
+
+// the color source (or fallback) at a given opacity
+@function -tint($fallback, $percent) {
+    @return fn.alpha(-color($fallback), $percent);
+}
+
 @mixin input-size($size) {
     $props: fn.require($input-sizes, $size);
 
@@ -50,22 +60,22 @@ $input-sizes: (
 .textarea {
     @include input-size("md");
 
-    --input-bg: var(--input-clr, #{vars.$theme-bg-300});
-    --input-fg: var(--input-clr-fg, #{vars.$theme-fg});
-    --input-bc: var(--input-clr, #{vars.$border-color});
+    --input-bg: var(--input-color, #{vars.$theme-bg-300});
+    --input-fg: var(--input-color-fg, #{vars.$theme-fg});
+    --input-border-color: var(--input-color, #{vars.$border-color});
 
-    --input-py: calc(#{vars.$field-size} * var(--input_py));
-    --input-px: calc(#{vars.$field-size} * var(--input_px));
-    --input-rds: calc(#{vars.$field-radius} * var(--input_rds));
-    --input-fs: calc(1rem * var(--input_fs));
+    --input-padding-y: calc(#{vars.$field-size} * var(--input_py));
+    --input-padding-x: calc(#{vars.$field-size} * var(--input_px));
+    --input-radius: calc(#{vars.$field-radius} * var(--input_rds));
+    --input-font-size: calc(1rem * var(--input_fs));
 
-    font-size: var(--input-fs);
-    color: hsl(var(--input-fg));
-    background-color: hsl(var(--input-bg));
+    font-size: var(--input-font-size);
+    color: var(--input-fg);
+    background-color: var(--input-bg);
 
-    padding: var(--input-py) var(--input-px);
-    border-radius: var(--input-rds);
-    border: vars.$border-width solid hsl(var(--input-bc));
+    padding: var(--input-padding-y) var(--input-padding-x);
+    border-radius: var(--input-radius);
+    border: vars.$border-width solid var(--input-border-color);
 
     line-height: 1;
     width: 100%;
@@ -79,21 +89,21 @@ $input-sizes: (
     }
 
     :where(&).soft {
-        --input-bg: var(--input-clr, #{vars.$theme-fg}) / 0.1;
-        --input-fg: var(--input-clr, #{vars.$theme-fg});
-        --input-bc: #{vars.$transparent};
+        --input-bg: #{-tint(vars.$theme-fg, 10%)};
+        --input-fg: #{-color(vars.$theme-fg)};
+        --input-border-color: #{vars.$transparent};
     }
 
     :where(&).outline {
         --input-bg: #{vars.$transparent};
-        --input-fg: var(--input-clr, #{vars.$theme-fg});
-        --input-bc: var(--input-clr, #{vars.$theme-fg});
+        --input-fg: #{-color(vars.$theme-fg)};
+        --input-border-color: #{-color(vars.$theme-fg)};
     }
 
     :where(&).faded {
-        --input-bg: var(--input-clr, #{vars.$theme-fg}) / 0.1;
-        --input-fg: var(--input-clr, #{vars.$theme-fg});
-        --input-bc: var(--input-clr, #{vars.$theme-fg}) / 0.3;
+        --input-bg: #{-tint(vars.$theme-fg, 10%)};
+        --input-fg: #{-color(vars.$theme-fg)};
+        --input-border-color: #{-tint(vars.$theme-fg, 30%)};
     }
 
     // sizes and colors, wrapped in :where() so specificity stays low
@@ -108,25 +118,25 @@ $input-sizes: (
 
 :where(.input, .select, .textarea)::placeholder,
 .input-group :where(input, select, textarea)::placeholder {
-    color: hsl(var(--input-fg) / 0.5);
+    color: #{fn.alpha(var(--input-fg), 50%)};
 }
 
 :where(.input-group, .input, .select, .textarea):focus-within {
-    --input-bc: var(--input-clr, #{vars.$theme-fg-alt}) / 0.8;
-    box-shadow: 0 0 0 vars.$border-width hsl(var(--input-bc));
+    --input-border-color: #{-tint(vars.$theme-fg-alt, 80%)};
+    box-shadow: 0 0 0 vars.$border-width var(--input-border-color);
 }
 
 // input box
 .input-group {
     display: inline-flex;
     align-items: center;
-    gap: var(--input-py);
+    gap: var(--input-padding-y);
 
     :where(input, select, textarea) {
         flex: 1;
 
-        font-size: var(--input-fs);
-        color: hsl(var(--input-fg));
+        font-size: var(--input-font-size);
+        color: var(--input-fg);
 
         padding: 0;
         line-height: 1;
@@ -146,14 +156,14 @@ $input-sizes: (
 // select
 .select option,
 .input-group select option {
-    color: hsl(vars.$theme-fg);
-    background-color: hsl(vars.$theme-bg-200);
+    color: vars.$theme-fg;
+    background-color: vars.$theme-bg-200;
     padding: fn.space(1) fn.space(2);
     border-radius: vars.$ctrl-radius;
 
     &:disabled {
-        color: hsl(vars.$theme-fg-alt);
-        background-color: hsl(vars.$theme-bg-200);
+        color: vars.$theme-fg-alt;
+        background-color: vars.$theme-bg-200;
     }
 }
 

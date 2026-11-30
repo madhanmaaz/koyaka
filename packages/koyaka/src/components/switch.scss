@@ -18,14 +18,17 @@ $switch-sizes: (
     @include switch-size("md");
 
     --switch-size: calc(#{vars.$ctrl-size} * var(--switch_size));
-    --switch-track-w: calc((var(--switch-size) * 2) - 0.25rem);
-    --switch-track-h: var(--switch-size);
-    --switch-rds: calc(#{vars.$ctrl-radius} * 12);
+    --switch-track-width: calc((var(--switch-size) * 2) - 0.25rem);
+    --switch-track-height: var(--switch-size);
+    --switch-radius: calc(#{vars.$ctrl-radius} * 12);
     --switch-gap: 2px;
     --switch-inset: calc(#{vars.$border-width} + var(--switch-gap));
-    --switch-thumb: calc(var(--switch-track-h) - (var(--switch-inset) * 2));
+    --switch-thumb: calc(
+        var(--switch-track-height) - (var(--switch-inset) * 2)
+    );
     --switch-travel: calc(
-        var(--switch-track-w) - (var(--switch-inset) * 2) - var(--switch-thumb)
+        var(--switch-track-width) -
+            (var(--switch-inset) * 2) - var(--switch-thumb)
     );
     --switch-dir: 1;
 
@@ -54,12 +57,12 @@ $switch-sizes: (
     &-control {
         position: relative;
 
-        width: var(--switch-track-w);
-        height: var(--switch-track-h);
+        width: var(--switch-track-width);
+        height: var(--switch-track-height);
 
         border: vars.$border;
-        border-radius: var(--switch-rds);
-        background-color: hsl(vars.$theme-bg-300);
+        border-radius: var(--switch-radius);
+        background-color: vars.$theme-bg-300;
 
         flex-shrink: 0;
         display: flex;
@@ -83,8 +86,8 @@ $switch-sizes: (
             width: var(--switch-thumb);
             height: var(--switch-thumb);
 
-            border-radius: var(--switch-rds);
-            background-color: hsl(vars.$theme-fg-alt);
+            border-radius: var(--switch-radius);
+            background-color: vars.$theme-fg-alt;
 
             transform: translateY(-50%);
             transition:
@@ -101,16 +104,16 @@ $switch-sizes: (
 
     // hover (unchecked, enabled)
     input:not(:checked, :disabled):hover + &-control {
-        background-color: hsl(vars.$theme-bg-400);
+        background-color: vars.$theme-bg-400;
     }
 
     // checked
     input:checked + &-control {
-        background-color: hsl(var(--switch-clr, vars.$theme-fg));
-        border-color: hsl(var(--switch-clr, vars.$theme-fg));
+        background-color: var(--switch-color, #{vars.$theme-fg});
+        border-color: var(--switch-color, #{vars.$theme-fg});
 
         &::before {
-            background-color: hsl(var(--switch-clr-fg, vars.$theme-bg-100));
+            background-color: var(--switch-color-fg, #{vars.$theme-bg-100});
             transform: translateY(-50%)
                 translateX(calc(var(--switch-travel) * var(--switch-dir)));
         }
