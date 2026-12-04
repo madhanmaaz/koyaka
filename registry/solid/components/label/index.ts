@@ -9,16 +9,12 @@ export type {
 import { Label, LabelContent, LabelTitle, LabelDescription } from "./label";
 export { Label, LabelContent, LabelTitle, LabelDescription };
 
-type CompoundLabel = typeof Label & {
+export default Object.assign(Label, {
+    Content: LabelContent,
+    Title: LabelTitle,
+    Description: LabelDescription,
+}) satisfies typeof Label & {
     Content: typeof LabelContent;
     Title: typeof LabelTitle;
     Description: typeof LabelDescription;
 };
-
-const LabelCompound = Object.assign(Label, {
-    Content: LabelContent,
-    Title: LabelTitle,
-    Description: LabelDescription,
-}) satisfies CompoundLabel;
-
-export default LabelCompound;

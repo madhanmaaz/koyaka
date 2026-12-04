@@ -1,7 +1,7 @@
-import { splitProps } from "solid-js";
-import type { JSX, ParentProps } from "solid-js";
+import { omit } from "solid-js";
+import type { ParentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
-import { cn } from "../../helpers/utils";
 import { FloatingEngine, useFloating } from "../../shared/floatingEngine";
 import type { FloatingEngineProps } from "../../shared/floatingEngine";
 import { Menu } from "../menu";
@@ -17,28 +17,24 @@ interface ContextMenuTriggerProps extends JSX.HTMLAttributes<HTMLDivElement> {
 type ContextMenuContentProps = MenuProps;
 
 function ContextMenu(props: ContextMenuProps) {
-    const [local, engine] = splitProps(props, ["children"]);
+    const engine = omit(props, "children", "placement", "align", "closeType");
 
     return (
         <FloatingEngine
             {...engine}
-            placement={engine.placement ?? "bottom"}
-            align={engine.align ?? "start"}
-            closeType={engine.closeType ?? "any"}
+            placement={props.placement ?? "bottom"}
+            align={props.align ?? "start"}
+            closeType={props.closeType ?? "any"}
             onClickShouldClose={menuOnClickShouldClose}
         >
-            {local.children}
+            {props.children}
         </FloatingEngine>
     );
 }
 
 // the area that listens for right-click
 function ContextMenuTrigger(props: ContextMenuTriggerProps) {
-    const [local, others] = splitProps(props, [
-        "class",
-        "children",
-        "onContextMenu",
-    ]);
+    const rest = omit(props, "class", "children", "onContextMenu");
     const { showAt, setRootRef, setTriggerRef } = useFloating();
 
     const setRefs = (el: HTMLDivElement) => {
@@ -46,14 +42,11 @@ function ContextMenuTrigger(props: ContextMenuTriggerProps) {
         setTriggerRef(el);
     };
 
-    const handleContextMenu: JSX.EventHandler<HTMLDivElement, MouseEvent> = (
-        e,
+    const handleContextMenu = (
+        e: MouseEvent & { currentTarget: HTMLDivElement },
     ) => {
-        // keep the user's own onContextMenu working (function or [handler, data])
-        const userHandler = local.onContextMenu;
-        if (typeof userHandler === "function") {
-            userHandler(e);
-        }
+        // keep the user's own onContextMenu working
+        props.onContextMenu?.(e);
 
         e.preventDefault();
 
@@ -72,31 +65,30 @@ function ContextMenuTrigger(props: ContextMenuTriggerProps) {
 
     return (
         <div
-            {...others}
+            {...rest}
             ref={setRefs}
-            class={cn("context-menu-trigger", local.class)}
+            class={["context-menu-trigger", props.class]}
             onContextMenu={handleContextMenu}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 function ContextMenuContent(props: ContextMenuContentProps) {
-    const [local, others] = splitProps(props, ["class"]);
+    const rest = omit(props, "class");
     const { setContentRef, isActive, isClosing } = useFloating();
 
     return (
         <Menu
-            {...others}
+            {...rest}
             ref={setContentRef}
             data-target-context-menu
-            class={cn(
+            class={[
                 "floating",
-                isActive() && "active",
-                isClosing() && "closing",
-                local.class,
-            )}
+                { active: isActive(), closing: isClosing() },
+                props.class,
+            ]}
         />
     );
 }

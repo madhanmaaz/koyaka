@@ -1,5 +1,5 @@
-import { splitProps, JSX } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Size, Color } from "../../helpers/types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -12,20 +12,21 @@ interface RadioProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Radio(props: RadioProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "type",
         "size",
         "color",
 
         "class",
         "children",
-    ]);
+    );
 
     return (
-        <div class={cn("radio", local.size, local.color, local.class)}>
-            <input type="radio" {...others} />
+        <div class={["radio", props.size, props.color, props.class]}>
+            <input type="radio" {...rest} />
             <span class="radio-control"></span>
-            <span>{local.children}</span>
+            <span>{props.children}</span>
         </div>
     );
 }

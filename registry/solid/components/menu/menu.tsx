@@ -1,5 +1,6 @@
-import { splitProps, JSX } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import type { Size, Color } from "../../helpers/types";
 import {
     MenuPopover,
@@ -41,10 +42,14 @@ interface MenuItemProps {
 }
 
 interface MenuButtonProps
-    extends JSX.ButtonHTMLAttributes<HTMLButtonElement>, MenuItemProps {}
+    extends
+        Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, keyof MenuItemProps>,
+        MenuItemProps {}
 
 interface MenuLinkProps
-    extends JSX.AnchorHTMLAttributes<HTMLAnchorElement>, MenuItemProps {}
+    extends
+        Omit<JSX.AnchorHTMLAttributes<HTMLAnchorElement>, keyof MenuItemProps>,
+        MenuItemProps {}
 
 interface MenuLabelProps extends JSX.HTMLAttributes<HTMLDivElement> {}
 interface MenuSeparatorProps extends JSX.HTMLAttributes<HTMLDivElement> {}
@@ -64,7 +69,8 @@ const NON_ACTION = ':disabled, .disabled, [aria-disabled="true"]';
 
 // ─── Menu ─────────────────────────────────────────────────────────────────────
 function Menu(props: MenuProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "variant",
         "size",
         "color",
@@ -73,21 +79,21 @@ function Menu(props: MenuProps) {
 
         "class",
         "children",
-    ]);
+    );
 
-    const handleClick: JSX.EventHandler<HTMLDivElement, MouseEvent> = (e) => {
-        // keep the user's own onClick working (function or [handler, data])
-        const userOnClick = local.onClick;
+    const handleClick = (
+        e: MouseEvent & { currentTarget: HTMLDivElement; target: Element },
+    ) => {
+        // keep the user's own onClick working
+        const userOnClick = props.onClick;
         if (typeof userOnClick === "function") {
             userOnClick(e);
-        } else if (userOnClick) {
-            userOnClick[0](userOnClick[1], e);
         }
 
         const action = e.target.closest<HTMLElement>(".menu-action");
         if (!action || action.matches(NON_ACTION)) return;
 
-        local.onAction?.({
+        props.onAction?.({
             element: action,
             value: action.dataset.value,
         });
@@ -96,17 +102,17 @@ function Menu(props: MenuProps) {
     return (
         <div
             role="menu"
-            {...others}
-            class={cn(
+            {...rest}
+            class={[
                 "menu",
-                local.variant,
-                local.size,
-                local.color,
-                local.class,
-            )}
+                props.variant,
+                props.size,
+                props.color,
+                props.class,
+            ]}
             onClick={handleClick}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
@@ -116,8 +122,13 @@ function itemRole(checked: boolean | undefined) {
     return checked === undefined ? "menuitem" : "menuitemcheckbox";
 }
 
+function ariaBool(value: boolean | undefined) {
+    return value === undefined ? undefined : value ? "true" : "false";
+}
+
 function MenuButton(props: MenuButtonProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "active",
         "disabled",
         "keepOpen",
@@ -127,33 +138,36 @@ function MenuButton(props: MenuButtonProps) {
 
         "class",
         "children",
-    ]);
+    );
 
     return (
         <button
             type="button"
-            role={itemRole(local.checked)}
-            {...others}
-            class={cn(
+            role={itemRole(props.checked)}
+            {...rest}
+            class={[
                 "menu-action",
-                local.variant,
-                local.active && "active",
-                local.checked && "checked",
-                local.disabled && "disabled",
-                local.class,
-            )}
-            disabled={local.disabled}
-            aria-checked={local.checked}
-            data-keep-open={local.keepOpen || undefined}
-            data-value={local.value}
+                props.variant,
+                {
+                    active: props.active,
+                    checked: props.checked,
+                    disabled: props.disabled,
+                },
+                props.class,
+            ]}
+            disabled={props.disabled}
+            aria-checked={ariaBool(props.checked)}
+            data-keep-open={props.keepOpen ? "true" : undefined}
+            data-value={props.value}
         >
-            {local.children}
+            {props.children}
         </button>
     );
 }
 
 function MenuLink(props: MenuLinkProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "active",
         "disabled",
         "keepOpen",
@@ -164,157 +178,151 @@ function MenuLink(props: MenuLinkProps) {
 
         "class",
         "children",
-    ]);
+    );
 
     return (
         <a
-            role={itemRole(local.checked)}
-            {...others}
-            class={cn(
+            role={itemRole(props.checked)}
+            {...rest}
+            class={[
                 "menu-action",
-                local.variant,
-                local.active && "active",
-                local.checked && "checked",
-                local.disabled && "disabled",
-                local.class,
-            )}
+                props.variant,
+                {
+                    active: props.active,
+                    checked: props.checked,
+                    disabled: props.disabled,
+                },
+                props.class,
+            ]}
             // an anchor without href isn't focusable or navigable, which disables it
-            href={local.disabled ? undefined : local.href}
-            aria-disabled={local.disabled || undefined}
-            aria-checked={local.checked}
-            data-keep-open={local.keepOpen || undefined}
-            data-value={local.value}
+            href={props.disabled ? undefined : props.href}
+            aria-disabled={props.disabled ? "true" : undefined}
+            aria-checked={ariaBool(props.checked)}
+            data-keep-open={props.keepOpen ? "true" : undefined}
+            data-value={props.value}
         >
-            {local.children}
+            {props.children}
         </a>
     );
 }
 
 function MenuLabel(props: MenuLabelProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div
-            role="presentation"
-            class={cn("menu-label", local.class)}
-            {...others}
-        >
-            {local.children}
+        <div role="presentation" class={["menu-label", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function MenuSeparator(props: MenuSeparatorProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div
-            role="separator"
-            class={cn("menu-separator", local.class)}
-            {...others}
-        >
-            {local.children}
+        <div role="separator" class={["menu-separator", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function MenuStart(props: MenuStartProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("menu-start", local.class)} {...others}>
-            {local.children}
+        <div class={["menu-start", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function MenuContent(props: MenuContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("menu-content", local.class)} {...others}>
-            {local.children}
+        <div class={["menu-content", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function MenuTitle(props: MenuTitleProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("menu-title", local.class)} {...others}>
-            {local.children}
+        <div class={["menu-title", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function MenuDescription(props: MenuDescriptionProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("menu-description", local.class)} {...others}>
-            {local.children}
+        <div class={["menu-description", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function MenuEnd(props: MenuEndProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div {...others} class={cn("menu-end", local.class)}>
-            {local.children}
+        <div {...rest} class={["menu-end", props.class]}>
+            {props.children}
         </div>
     );
 }
 
 function MenuTree(props: MenuTreeProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div {...others} class={cn("menu-tree", local.class)}>
-            {local.children}
+        <div {...rest} class={["menu-tree", props.class]}>
+            {props.children}
         </div>
     );
 }
 
 // ─── Collapsible ──────────────────────────────────────────────────────────────
 function MenuCollapsible(props: MenuCollapsibleProps) {
-    const [local, others] = splitProps(props, ["open", "class", "children"]);
+    const rest = omit(props, "open", "class", "children");
 
     return (
         <details
-            {...others}
-            class={cn("menu-collapsible", local.class)}
-            open={local.open}
+            {...rest}
+            class={["menu-collapsible", props.class]}
+            open={props.open}
         >
-            {local.children}
+            {props.children}
         </details>
     );
 }
 
 function MenuCollapsibleTrigger(props: MenuCollapsibleTriggerProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
         <summary
-            {...others}
-            class={cn("menu-collapsible-trigger menu-action", local.class)}
+            {...rest}
+            class={["menu-collapsible-trigger menu-action", props.class]}
         >
-            {local.children}
+            {props.children}
         </summary>
     );
 }
 
 function MenuCollapsibleContent(props: MenuCollapsibleContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
         <div
-            {...others}
-            class={cn("menu-tree menu-collapsible-content", local.class)}
+            {...rest}
+            class={["menu-tree menu-collapsible-content", props.class]}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }

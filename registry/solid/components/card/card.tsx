@@ -1,6 +1,6 @@
-import { JSX, splitProps } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
-import { cn } from "../../helpers/utils";
 import type { Color, ResponsiveOrientation } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -22,66 +22,72 @@ interface CardFooterProps extends JSX.HTMLAttributes<HTMLDivElement> {}
 interface CardMediaProps extends JSX.HTMLAttributes<HTMLElement> {}
 
 // ─── Components ───────────────────────────────────────────────────────────────
+
 function Card(props: CardProps) {
-    const [local, others] = splitProps(props, [
+    // omit returns only the remaining props; the omitted ones are read from `props`
+    const rest = omit(
+        props,
         "variant",
         "orientation",
         "color",
         "hoverable",
-
         "class",
         "children",
-    ]);
+    );
 
     return (
         <div
-            class={cn(
+            class={[
                 "card",
-                local.variant,
-                local.orientation,
-                local.color,
-                local.class,
-                local.hoverable && "hoverable",
-            )}
-            {...others}
+                props.variant,
+                props.orientation,
+                props.color,
+                props.class,
+                { hoverable: props.hoverable },
+            ]}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 function CardHeader(props: CardHeaderProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
+
     return (
-        <div class={cn("card-header", local.class)} {...others}>
-            {local.children}
+        <div class={["card-header", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function CardContent(props: CardContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
+
     return (
-        <div class={cn("card-content", local.class)} {...others}>
-            {local.children}
+        <div class={["card-content", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function CardFooter(props: CardFooterProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
+
     return (
-        <div class={cn("card-footer", local.class)} {...others}>
-            {local.children}
+        <div class={["card-footer", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function CardMedia(props: CardMediaProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
+
     return (
-        <figure class={cn("card-media", local.class)} {...others}>
-            {local.children}
+        <figure class={["card-media", props.class]} {...rest}>
+            {props.children}
         </figure>
     );
 }

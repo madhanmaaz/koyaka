@@ -8,12 +8,8 @@ export type {
 import { Indicator, IndicatorItem } from "./indicator";
 export { Indicator, IndicatorItem };
 
-type CompoundIndicator = typeof Indicator & {
+export default Object.assign(Indicator, {
+    Item: IndicatorItem,
+}) satisfies typeof Indicator & {
     Item: typeof IndicatorItem;
 };
-
-const IndicatorCompound = Object.assign(Indicator, {
-    Item: IndicatorItem,
-}) satisfies CompoundIndicator;
-
-export default IndicatorCompound;

@@ -29,7 +29,8 @@ $status-sizes: (
     color: var(--status-fg);
     background-color: var(--status-bg);
     border-radius: 50%;
-    font-size: calc(var(--status-size) * 0.8);
+    font-size: calc(var(--status-size) * 0.6);
+    font-weight: 600;
 
     // pulse
     &.animate::before,

@@ -1,7 +1,5 @@
-import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
-
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -12,26 +10,26 @@ type SkeletonBlockProps = JSX.HTMLAttributes<HTMLDivElement>;
 
 // a standalone placeholder, sized with width, height and border radius
 function Skeleton(props: SkeletonProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div aria-hidden="true" {...others} class={cn("skeleton", local.class)}>
-            {local.children}
+        <div aria-hidden="true" {...rest} class={["skeleton", props.class]}>
+            {props.children}
         </div>
     );
 }
 
 // wraps real content, so the layout is the same once it loads
 function SkeletonBlock(props: SkeletonBlockProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
         <div
             aria-hidden="true"
-            {...others}
-            class={cn("skeleton-block", local.class)}
+            {...rest}
+            class={["skeleton-block", props.class]}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }

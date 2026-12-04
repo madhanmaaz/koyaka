@@ -1,8 +1,8 @@
-import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { omit } from "solid-js";
+import type { Component } from "solid-js";
+import { dynamic } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 
-import { cn } from "../../helpers/utils";
 import type { Color, Size } from "../../helpers/types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -25,77 +25,56 @@ type DockLabelProps = JSX.HTMLAttributes<HTMLSpanElement>;
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function Dock(props: DockProps) {
-    const [local, others] = splitProps(props, [
-        "size",
-        "color",
-
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "size", "color", "class", "children");
 
     return (
-        <nav
-            {...others}
-            class={cn(
-                "dock",
-                local.size,
-                local.color,
-
-                local.class,
-            )}
-        >
-            {local.children}
+        <nav {...rest} class={["dock", props.size, props.color, props.class]}>
+            {props.children}
         </nav>
     );
 }
 
 function DockItem(props: DockItemProps) {
-    const [local, others] = splitProps(props, [
-        "href",
-        "active",
-        "disabled",
+    const rest = omit(props, "href", "active", "disabled", "class", "children");
 
-        "class",
-        "children",
-    ]);
+    // renders <a> when there is an href, otherwise <button>
+    const Item = dynamic(() => (props.href ? "a" : "button")) as Component<any>;
 
     return (
-        <Dynamic
-            component={local.href ? "a" : "button"}
-            type={local.href ? undefined : "button"}
-            {...others}
-            href={local.disabled ? undefined : local.href}
-            disabled={local.href ? undefined : local.disabled}
-            aria-current={local.active ? "page" : undefined}
-            aria-disabled={local.disabled ? true : undefined}
-            class={cn(
+        <Item
+            type={props.href ? undefined : "button"}
+            {...rest}
+            href={props.disabled ? undefined : props.href}
+            disabled={props.href ? undefined : props.disabled}
+            aria-current={props.active ? "page" : undefined}
+            aria-disabled={props.disabled ? "true" : undefined}
+            class={[
                 "dock-item",
-                local.active ? "active" : undefined,
-                local.disabled ? "disabled" : undefined,
-                local.class,
-            )}
+                { active: props.active, disabled: props.disabled },
+                props.class,
+            ]}
         >
-            {local.children}
-        </Dynamic>
+            {props.children}
+        </Item>
     );
 }
 
 function DockIcon(props: DockIconProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <span {...others} class={cn("dock-icon", local.class)}>
-            {local.children}
+        <span {...rest} class={["dock-icon", props.class]}>
+            {props.children}
         </span>
     );
 }
 
 function DockLabel(props: DockLabelProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <span {...others} class={cn("dock-label", local.class)}>
-            {local.children}
+        <span {...rest} class={["dock-label", props.class]}>
+            {props.children}
         </span>
     );
 }

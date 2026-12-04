@@ -54,7 +54,7 @@ $card-stack-exclude: ();
 
     &-header,
     &-footer {
-        padding: calc(#{vars.$box-size} * 2);
+        padding: calc(#{vars.$box-size} * 1) calc(#{vars.$box-size} * 2);
     }
 
     .card {

@@ -1,8 +1,8 @@
-import { onCleanup, Show, splitProps } from "solid-js";
-import type { JSX, ParentProps } from "solid-js";
-import { Portal } from "solid-js/web";
+import { onCleanup, Show, omit } from "solid-js";
+import type { ParentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Portal } from "@solidjs/web";
 
-import { cn } from "../../helpers/utils";
 import type { Placement, Size } from "../../helpers/types";
 import {
     OverlayBackdrop,
@@ -24,6 +24,7 @@ type SheetSize = Exclude<Size, "xs">;
 type SheetPlacement = Extract<Placement, "left" | "right" | "top" | "bottom">;
 
 // ─── Props ────────────────────────────────────────────────────────────────────
+
 type SheetProps = ParentProps<OverlayEngineProps>;
 
 interface SheetRootProps extends JSX.HTMLAttributes<HTMLDivElement> {
@@ -35,58 +36,62 @@ interface SheetRootProps extends JSX.HTMLAttributes<HTMLDivElement> {
 type SheetContentProps = JSX.HTMLAttributes<HTMLDivElement>;
 
 // ─── Components ───────────────────────────────────────────────────────────────
+
 function Sheet(props: SheetProps) {
     return <OverlayEngine {...props} />;
 }
 
 function SheetRoot(props: SheetRootProps) {
-    const [local, others] = splitProps(props, [
-        "placement",
-        "size",
-
-        "class",
-        "children",
-    ]);
-
-    const { setRootRef, isActive, isClosing } = useOverlay();
-
-    const setRef = (el: HTMLDivElement) => {
-        setRootRef(el);
-        onCleanup(() => setRootRef(undefined));
-    };
+    const { isActive } = useOverlay();
 
     return (
         <Show when={isActive()}>
             <Portal>
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    {...others}
-                    ref={setRef}
-                    class={cn(
-                        "sheet active",
-                        isClosing() ? "closing" : undefined,
-                        local.placement,
-                        local.size,
-                        local.class,
-                    )}
-                >
-                    {local.children}
-                </div>
+                <SheetDialog {...props} />
             </Portal>
         </Show>
     );
 }
 
-function SheetContent(props: SheetContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+// the dialog element lives in its own component so its cleanup can be
+// registered in a component body (onCleanup is not allowed in a ref callback)
+function SheetDialog(props: SheetRootProps) {
+    const rest = omit(props, "placement", "size", "class", "children");
+
+    const { setRootRef, isClosing } = useOverlay();
+
+    onCleanup(() => setRootRef(undefined));
 
     return (
-        <div {...others} class={cn("overlay-content", local.class)}>
-            {local.children}
+        <div
+            role="dialog"
+            aria-modal="true"
+            {...rest}
+            ref={setRootRef}
+            class={[
+                "sheet active",
+                { closing: isClosing() },
+                props.placement,
+                props.size,
+                props.class,
+            ]}
+        >
+            {props.children}
         </div>
     );
 }
+
+function SheetContent(props: SheetContentProps) {
+    const rest = omit(props, "class", "children");
+
+    return (
+        <div {...rest} class={["overlay-content", props.class]}>
+            {props.children}
+        </div>
+    );
+}
+
+// ─── Exports ─────────────────────────────────────────────────────────────────
 
 export {
     Sheet,

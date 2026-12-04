@@ -1,13 +1,13 @@
 import {
     createContext,
     createSignal,
-    useContext,
-    splitProps,
     createUniqueId,
-    JSX,
+    omit,
+    untrack,
+    useContext,
 } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
-import { cn } from "../../helpers/utils";
 import type { Size } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -24,32 +24,19 @@ interface AccordionContextValue {
 }
 
 interface AccordionItemContextValue {
-    value: string;
+    value: () => string;
     uid: string;
     isActive: () => boolean;
     disabled: () => boolean;
 }
 
+// Solid 2.0: the context is its own provider, and useContext throws
+// ContextNotFoundError when no provider is mounted, so no manual check is needed.
 const AccordionContext = createContext<AccordionContextValue>();
 const AccordionItemContext = createContext<AccordionItemContextValue>();
 
-function useAccordion(): AccordionContextValue {
-    const ctx = useContext(AccordionContext);
-    if (!ctx) {
-        throw new Error("<Accordion.*> must be used inside <Accordion>");
-    }
-    return ctx;
-}
-
-function useAccordionItem(): AccordionItemContextValue {
-    const ctx = useContext(AccordionItemContext);
-    if (!ctx) {
-        throw new Error(
-            "<Accordion.Trigger|Content> must be used inside <Accordion.Item>",
-        );
-    }
-    return ctx;
-}
+const useAccordion = () => useContext(AccordionContext);
+const useAccordionItem = () => useContext(AccordionItemContext);
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 interface AccordionProps extends JSX.HTMLAttributes<HTMLDivElement> {
@@ -87,7 +74,9 @@ function toggleMultiple(current: string[], itemValue: string): string[] {
 // ─── Components ────────────────────────────────────────────────────────────────
 
 function Accordion(props: AccordionProps) {
-    const [local, others] = splitProps(props, [
+    // omit returns only the remaining props; the omitted ones are read from `props`
+    const rest = omit(
+        props,
         "type",
         "variant",
         "icon",
@@ -102,23 +91,16 @@ function Accordion(props: AccordionProps) {
 
         "class",
         "children",
-    ]);
-
-    const [internalActive, setInternalActive] = createSignal<string[]>(
-        local.defaultValue ?? [],
     );
 
-    const isControlled = () => local.value !== undefined;
-    const type = () => local.type ?? "multiple";
-    const active = () => (isControlled() ? local.value! : internalActive());
+    // defaultValue only seeds the uncontrolled state, so it is read once on purpose
+    const [internalActive, setInternalActive] = createSignal<string[]>(
+        untrack(() => props.defaultValue ?? []),
+    );
 
-    function setActive(next: string[]) {
-        if (!isControlled()) {
-            setInternalActive(next);
-        }
-
-        local.onValueChange?.(next);
-    }
+    const isControlled = () => props.value !== undefined;
+    const type = () => props.type ?? "multiple";
+    const active = () => (isControlled() ? props.value! : internalActive());
 
     function toggle(itemValue: string) {
         const next =
@@ -126,114 +108,101 @@ function Accordion(props: AccordionProps) {
                 ? toggleSingle(active(), itemValue)
                 : toggleMultiple(active(), itemValue);
 
-        setActive(next);
+        if (!isControlled()) {
+            setInternalActive(next);
+        }
+
+        props.onValueChange?.(next);
     }
+
     return (
-        <AccordionContext.Provider
+        <AccordionContext
             value={{
                 active,
                 toggle,
-                disabled: () => local.disabled ?? false,
+                disabled: () => props.disabled ?? false,
             }}
         >
             <div
-                class={cn(
+                class={[
                     "accordion",
-                    local.variant,
-                    local.icon,
-                    local.iconPlacement,
-                    local.size,
-                    local.class,
-                )}
-                {...others}
+                    props.variant,
+                    props.icon,
+                    props.iconPlacement,
+                    props.size,
+                    props.class,
+                ]}
+                {...rest}
             >
-                {local.children}
+                {props.children}
             </div>
-        </AccordionContext.Provider>
+        </AccordionContext>
     );
 }
 
 function AccordionItem(props: AccordionItemProps) {
-    const [local, others] = splitProps(props, [
-        "value",
-
-        "disabled",
-
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "value", "disabled", "class", "children");
 
     const { active, disabled: accordionDisabled } = useAccordion();
     const uid = createUniqueId();
-    const value = local.value ?? uid;
-    const isActive = () => active().includes(value);
-    const disabled = () => accordionDisabled() || (local.disabled ?? false);
+    const value = () => props.value ?? uid;
+    const isActive = () => active().includes(value());
+    const disabled = () => accordionDisabled() || (props.disabled ?? false);
 
     return (
-        <AccordionItemContext.Provider
-            value={{
-                value: value,
-                uid,
-                isActive,
-                disabled,
-            }}
-        >
+        <AccordionItemContext value={{ value, uid, isActive, disabled }}>
             <div
-                class={cn("accordion-item", local.class)}
-                classList={{ active: isActive(), disabled: disabled() }}
-                aria-disabled={disabled() || undefined}
-                {...others}
+                class={[
+                    "accordion-item",
+                    props.class,
+                    { active: isActive(), disabled: disabled() },
+                ]}
+                aria-disabled={disabled() ? "true" : undefined}
+                {...rest}
             >
-                {local.children}
+                {props.children}
             </div>
-        </AccordionItemContext.Provider>
+        </AccordionItemContext>
     );
 }
 
 function AccordionTrigger(props: AccordionTriggerProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     const { toggle } = useAccordion();
     const { value, uid, isActive, disabled } = useAccordionItem();
 
-    const triggerId = `accordion-trigger-${uid}`;
-    const panelId = `accordion-panel-${uid}`;
-
     return (
         <button
-            id={triggerId}
-            class={cn("accordion-trigger", local.class)}
-            classList={{ disabled: disabled() }}
-            onClick={() => !disabled() && toggle(value)}
-            aria-expanded={isActive()}
-            aria-controls={panelId}
+            id={`accordion-trigger-${uid}`}
+            class={["accordion-trigger", props.class, { disabled: disabled() }]}
+            onClick={() => !disabled() && toggle(value())}
+            aria-expanded={isActive() ? "true" : "false"}
+            aria-controls={`accordion-content-${uid}`}
             disabled={disabled()}
             type="button"
-            {...others}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </button>
     );
 }
 
 function AccordionContent(props: AccordionContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     const { uid, isActive } = useAccordionItem();
 
-    const triggerId = `accordion-trigger-${uid}`;
-    const panelId = `accordion-panel-${uid}`;
-
     return (
         <div
-            id={panelId}
+            id={`accordion-content-${uid}`}
             role="region"
-            aria-labelledby={triggerId}
-            class={cn("accordion-content", local.class)}
-            aria-hidden={!isActive()}
-            {...others}
+            aria-labelledby={`accordion-trigger-${uid}`}
+            class={["accordion-content", props.class]}
+            aria-hidden={isActive() ? "false" : "true"}
+            {...rest}
         >
-            <div class="accordion-body">{local.children}</div>
+            <div class="accordion-body">{props.children}</div>
         </div>
     );
 }

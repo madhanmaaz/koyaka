@@ -1,15 +1,14 @@
-import {
-    createEffect,
-    createSignal,
-    JSX,
-    onMount,
-    Show,
-    splitProps,
-} from "solid-js";
-import { cn } from "../../helpers/utils";
+import { createSignal, For, omit, untrack } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import type { Color, Size } from "../../helpers/types";
 
-interface SliderProps extends JSX.HTMLAttributes<HTMLInputElement> {
+// ─── Props ────────────────────────────────────────────────────────────────────
+
+interface SliderProps extends Omit<
+    JSX.InputHTMLAttributes<HTMLInputElement>,
+    "type"
+> {
     size?: Size;
     color?: Color;
 }
@@ -18,199 +17,114 @@ interface SliderRangeProps extends Omit<
     JSX.HTMLAttributes<HTMLDivElement>,
     "onChange"
 > {
+    /** One value per thumb, for an uncontrolled slider. Defaults to one thumb at 0. */
+    defaultValue?: number[];
+    /** One value per thumb, for a controlled slider. */
+    value?: number[];
+    onChange?: (value: number[]) => void;
+
     min?: number;
     max?: number;
-    value?: number;
-    minValue?: number;
-    maxValue?: number;
-    range?: boolean;
-    steps?: boolean;
-    onChange?: (value: number | [number, number]) => void;
+    step?: number;
+    disabled?: boolean;
+    /** Accessible name of each thumb, in the same order as the values. */
+    labels?: string[];
 
     size?: Size;
     color?: Color;
 }
 
+// ─── Components ───────────────────────────────────────────────────────────────
+
 function Slider(props: SliderProps) {
-    const [local, others] = splitProps(props, ["size", "color", "class"]);
+    const rest = omit(props, "size", "color", "class");
 
     return (
         <input
             type="range"
-            class={cn("slider", local.class, local.size, local.color)}
-            {...others}
+            class={["slider", props.size, props.color, props.class]}
+            {...rest}
         />
     );
 }
 
 function SliderRange(props: SliderRangeProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
+        "defaultValue",
+        "value",
+        "onChange",
         "min",
         "max",
-        "value",
-        "minValue",
-        "maxValue",
-        "range",
-        "steps",
-        "onChange",
-
+        "step",
+        "disabled",
+        "labels",
         "size",
         "color",
-
         "class",
-    ]);
-
-    const min = () => local.min ?? 0;
-    const max = () => local.max ?? 100;
-    const isRange = () =>
-        local.range ??
-        (local.minValue !== undefined && local.maxValue !== undefined);
-
-    const [fromVal, setFromVal] = createSignal(
-        local.minValue ?? local.value ?? min(),
+        "style",
+        "children",
     );
-    const [toVal, setToVal] = createSignal(local.maxValue ?? max());
 
-    let sliderRef: HTMLDivElement | undefined;
-    let dragging: "from" | "to" | null = null;
+    const min = () => props.min ?? 0;
+    const max = () => props.max ?? 100;
 
-    const pctToVal = (pct: number) => Math.round(min() + pct * (max() - min()));
+    // initial value only, so it is read untracked
+    const [internal, setInternal] = createSignal<number[]>(
+        untrack(() => props.defaultValue ?? [0]),
+    );
 
-    const render = () => {
-        if (!sliderRef) return;
+    const isControlled = () => props.value !== undefined;
+    const values = () => props.value ?? internal();
 
-        const loPct = ((fromVal() - min()) / (max() - min())) * 100;
-        const hiPct = ((toVal() - min()) / (max() - min())) * 100;
+    const percent = (value: number) =>
+        max() === min() ? 0 : ((value - min()) / (max() - min())) * 100;
 
-        const fill = sliderRef.querySelector(".slider-fill") as HTMLDivElement;
-        const thumbFrom = sliderRef.querySelector(
-            '[data-thumb="from"]',
-        ) as HTMLDivElement;
-        const thumbTo = sliderRef.querySelector(
-            '[data-thumb="to"]',
-        ) as HTMLDivElement;
+    // the fill runs from the lowest to the highest thumb;
+    // a single thumb fills from the start of the track
+    const start = () =>
+        values().length === 1 ? 0 : Math.min(...values().map(percent));
+    const end = () => Math.max(...values().map(percent));
 
-        if (thumbFrom) thumbFrom.style.left = `${loPct}%`;
+    function update(index: number, value: number) {
+        const next = values().map((v, i) => (i === index ? value : v));
 
-        if (isRange()) {
-            if (thumbTo) thumbTo.style.left = `${hiPct}%`;
-            if (fill) {
-                fill.style.left = `${loPct}%`;
-                fill.style.width = `${hiPct - loPct}%`;
-            }
-            local.onChange?.([fromVal(), toVal()]);
-        } else {
-            if (fill) {
-                fill.style.left = "0%";
-                fill.style.width = `${loPct}%`;
-            }
-            local.onChange?.(fromVal());
-        }
-    };
-
-    const getVal = (e: PointerEvent): number => {
-        if (!sliderRef) return 0;
-        const rect = sliderRef.getBoundingClientRect();
-        const pct = Math.max(
-            0,
-            Math.min(1, (e.clientX - rect.left) / rect.width),
-        );
-        return pctToVal(pct);
-    };
-
-    const getNearestThumb = (val: number): "from" | "to" => {
-        if (!isRange()) return "from";
-
-        const d1 = Math.abs(val - fromVal());
-        const d2 = Math.abs(val - toVal());
-
-        if (d1 === d2) {
-            return val < (min() + max()) / 2 ? "from" : "to";
-        }
-        return d1 < d2 ? "from" : "to";
-    };
-
-    // Pointer Handlers
-    const onPointerDown = (e: PointerEvent) => {
-        if (!sliderRef) return;
-        e.preventDefault();
-        sliderRef.setPointerCapture(e.pointerId);
-
-        const val = getVal(e);
-        const target = e.target as HTMLElement;
-
-        if (target.dataset.thumb === "from") dragging = "from";
-        else if (target.dataset.thumb === "to") dragging = "to";
-        else dragging = getNearestThumb(val);
-
-        if (dragging === "from") {
-            setFromVal(isRange() ? Math.min(val, toVal()) : val);
-        } else {
-            setToVal(Math.max(val, fromVal()));
-        }
-
-        render();
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-        if (!dragging || !sliderRef) return;
-
-        const val = getVal(e);
-
-        if (dragging === "from") {
-            setFromVal(isRange() ? Math.min(val, toVal()) : val);
-        } else {
-            setToVal(Math.max(val, fromVal()));
-        }
-
-        render();
-    };
-
-    const onPointerUp = () => {
-        dragging = null;
-    };
-
-    // Effects
-    createEffect(() => {
-        render();
-    });
-
-    onMount(() => {
-        if (!sliderRef) return;
-
-        sliderRef.addEventListener("pointerdown", onPointerDown);
-        sliderRef.addEventListener("pointermove", onPointerMove);
-        sliderRef.addEventListener("pointerup", onPointerUp);
-        sliderRef.addEventListener("pointercancel", onPointerUp);
-
-        // Initial render
-        render();
-    });
+        if (!isControlled()) setInternal(next);
+        props.onChange?.(next);
+    }
 
     return (
         <div
-            ref={sliderRef}
-            class={cn("slider", local.class, local.size, local.color)}
-            {...others}
+            {...rest}
+            class={["slider", props.size, props.color, props.class]}
+            style={{
+                ...(typeof props.style === "object" ? props.style : {}),
+                "--slider-start": String(start()),
+                "--slider-end": String(end()),
+            }}
         >
-            <div class="slider-fill"></div>
-
-            <Show when={local.steps}>
-                <div class="slider-steps">
-                    {Array.from({ length: max() - min() + 1 }, (_, i) => (
-                        <span class="slider-step" />
-                    ))}
-                </div>
-            </Show>
-
-            <div class="slider-thumb" data-thumb="from"></div>
-
-            <Show when={isRange()}>
-                <div class="slider-thumb" data-thumb="to"></div>
-            </Show>
+            {/* not keyed: the inputs stay in place while a value changes */}
+            <For each={values()} keyed={false}>
+                {(value, index) => (
+                    <input
+                        type="range"
+                        min={min()}
+                        max={max()}
+                        step={props.step}
+                        disabled={props.disabled}
+                        aria-label={props.labels?.[index]}
+                        value={value()}
+                        onInput={(e) =>
+                            update(index, e.currentTarget.valueAsNumber)
+                        }
+                    />
+                )}
+            </For>
         </div>
     );
 }
+
+// ─── Exports ──────────────────────────────────────────────────────────────────
 
 export { Slider, SliderRange };
 

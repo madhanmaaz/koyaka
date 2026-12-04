@@ -1,8 +1,8 @@
-import { onCleanup, Show, splitProps } from "solid-js";
-import type { JSX, ParentProps } from "solid-js";
-import { Portal } from "solid-js/web";
+import { omit, onCleanup, Show } from "solid-js";
+import type { ParentProps } from "solid-js";
+import { Portal } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 
-import { cn } from "../../helpers/utils";
 import type { Align, Placement, Size } from "../../helpers/types";
 import {
     OverlayBackdrop,
@@ -38,52 +38,52 @@ function Modal(props: ModalProps) {
 }
 
 function ModalRoot(props: ModalRootProps) {
-    const [local, others] = splitProps(props, [
-        "placement",
-        "align",
-        "size",
-
-        "class",
-        "children",
-    ]);
-
-    const { setRootRef, isActive, isClosing } = useOverlay();
-
-    const setRef = (el: HTMLDivElement) => {
-        setRootRef(el);
-        onCleanup(() => setRootRef(undefined));
-    };
+    const { isActive } = useOverlay();
 
     return (
         <Show when={isActive()}>
             <Portal>
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    {...others}
-                    ref={setRef}
-                    class={cn(
-                        "modal active",
-                        isClosing() ? "closing" : undefined,
-                        local.placement,
-                        local.align,
-                        local.size,
-                        local.class,
-                    )}
-                >
-                    {local.children}
-                </div>
+                <ModalDialog {...props} />
             </Portal>
         </Show>
     );
 }
 
-function ModalContent(props: ModalContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+// the dialog element lives in its own component so its cleanup can be
+// registered in a component body (onCleanup is not allowed in a ref callback)
+function ModalDialog(props: ModalRootProps) {
+    const rest = omit(props, "placement", "align", "size", "class", "children");
+
+    const { setRootRef, isClosing } = useOverlay();
+
+    onCleanup(() => setRootRef(undefined));
 
     return (
-        <div {...others} class={cn("overlay-content", local.class)}>
-            {local.children}
+        <div
+            role="dialog"
+            aria-modal="true"
+            {...rest}
+            ref={setRootRef}
+            class={[
+                "modal active",
+                { closing: isClosing() },
+                props.placement,
+                props.align,
+                props.size,
+                props.class,
+            ]}
+        >
+            {props.children}
+        </div>
+    );
+}
+
+function ModalContent(props: ModalContentProps) {
+    const rest = omit(props, "class", "children");
+
+    return (
+        <div {...rest} class={["overlay-content", props.class]}>
+            {props.children}
         </div>
     );
 }

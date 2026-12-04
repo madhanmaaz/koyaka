@@ -1,10 +1,12 @@
-import { JSX, onCleanup, ParentProps, splitProps } from "solid-js";
+import { omit, onCleanup } from "solid-js";
+import type { ParentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import { FloatingEngine, useFloating } from "../../shared/floatingEngine";
 import type {
     FloatingRefs,
     FloatingEngineProps,
 } from "../../shared/floatingEngine";
-import { cn } from "../../helpers/utils";
 
 interface MenuPopoverProps
     extends
@@ -47,7 +49,9 @@ export function menuOnClickShouldClose(
 }
 
 function MenuPopover(props: ParentProps<MenuPopoverProps>) {
-    const [engine, rest] = splitProps(props, [
+    // omit returns only the rest, so the engine props are passed explicitly
+    const rest = omit(
+        props,
         "placement",
         "align",
         "gap",
@@ -61,13 +65,21 @@ function MenuPopover(props: ParentProps<MenuPopoverProps>) {
         "open",
         "onOpenChange",
         "defaultOpen",
-    ]);
+    );
 
     return (
         <FloatingEngine
-            {...engine}
-            placement={engine.placement ?? "right"}
-            align={engine.align ?? "start"}
+            placement={props.placement ?? "right"}
+            align={props.align ?? "start"}
+            gap={props.gap}
+            margin={props.margin}
+            closeType={props.closeType}
+            onEscape={props.onEscape}
+            onScroll={props.onScroll}
+            onResize={props.onResize}
+            open={props.open}
+            onOpenChange={props.onOpenChange}
+            defaultOpen={props.defaultOpen}
             onClickShouldClose={menuOnClickShouldClose}
         >
             <MenuPopoverRoot {...rest} />
@@ -80,11 +92,7 @@ const HOVER_DELAY = 100;
 function MenuPopoverRoot(
     props: ParentProps<Omit<MenuPopoverProps, keyof FloatingEngineProps>>,
 ) {
-    const [local, others] = splitProps(props, [
-        "hoverable",
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "hoverable", "class", "children");
 
     const { show, hide, isActive, setRootRef } = useFloating();
 
@@ -98,46 +106,43 @@ function MenuPopoverRoot(
 
     return (
         <div
-            {...others}
+            {...rest}
             ref={setRootRef}
-
-            class={cn(
+            class={[
                 "menu-popover",
-                local.hoverable && "hoverable",
-                isActive() && "active",
-                local.class,
-            )}
-
+                { hoverable: props.hoverable, active: isActive() },
+                props.class,
+            ]}
             onMouseEnter={() => {
-                if (!local.hoverable) return;
+                if (!props.hoverable) return;
 
                 clearTimeout(closeTimer);
                 openTimer = setTimeout(show, HOVER_DELAY);
             }}
             onMouseLeave={() => {
-                if (!local.hoverable) return;
+                if (!props.hoverable) return;
 
                 clearTimeout(openTimer);
                 closeTimer = setTimeout(hide, HOVER_DELAY);
             }}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 function MenuPopoverTrigger(props: MenuPopoverTriggerProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
     const { setTriggerRef, toggle, isActive, show } = useFloating();
 
     return (
         <button
-            {...others}
+            {...rest}
             ref={setTriggerRef}
             type="button"
             aria-haspopup="menu"
-            aria-expanded={isActive()}
-            class={cn("menu-popover-trigger menu-action", local.class)}
+            aria-expanded={isActive() ? "true" : "false"}
+            class={["menu-popover-trigger menu-action", props.class]}
             onClick={(e) => {
                 const root = e.currentTarget.closest(".menu-popover");
                 if (root?.classList.contains("hoverable")) {
@@ -148,27 +153,27 @@ function MenuPopoverTrigger(props: MenuPopoverTriggerProps) {
                 toggle();
             }}
         >
-            {local.children}
+            {props.children}
         </button>
     );
 }
 
 function MenuPopoverContent(props: MenuPopoverContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
     const { setContentRef, isClosing } = useFloating();
 
     return (
         <div
             role="menu"
-            {...others}
+            {...rest}
             ref={setContentRef}
-            class={cn(
+            class={[
                 "menu-popover-content floating",
-                isClosing() && "closing",
-                local.class,
-            )}
+                { closing: isClosing() },
+                props.class,
+            ]}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }

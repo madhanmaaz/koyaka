@@ -4,28 +4,33 @@
 
 $tabs-sizes: (
     "xs": (
-        py: 1.25,
+        py: 1,
         px: 1,
+        rds: 1.5,
         fs: 0.75,
     ),
     "sm": (
         py: 1.5,
-        px: 2,
+        px: 1.5,
+        rds: 2,
         fs: 0.8125,
     ),
     "md": (
-        py: 1.75,
-        px: 3,
+        py: 2,
+        px: 2,
+        rds: 2.5,
         fs: 0.875,
     ),
     "lg": (
-        py: 2,
-        px: 4,
+        py: 2.5,
+        px: 2.5,
+        rds: 3,
         fs: 1,
     ),
     "xl": (
-        py: 2.25,
-        px: 5,
+        py: 3,
+        px: 3,
+        rds: 3.5,
         fs: 1.0625,
     ),
 );
@@ -35,6 +40,7 @@ $tabs-sizes: (
 
     --tabs_trigger_py: #{fn.require($props, py)};
     --tabs_trigger_px: #{fn.require($props, px)};
+    --tabs_trigger_rds: #{fn.require($props, rds)};
     --tabs_trigger_fs: #{fn.require($props, fs)};
 }
 
@@ -46,6 +52,9 @@ $tabs-sizes: (
     );
     --tabs-trigger-padding-x: calc(
         #{vars.$field-size} * var(--tabs_trigger_px)
+    );
+    --tabs-trigger-radius: calc(
+        #{vars.$field-radius} * var(--tabs_trigger_rds)
     );
     --tabs-trigger-font-size: calc(1rem * var(--tabs_trigger_fs));
 
@@ -79,7 +88,7 @@ $tabs-sizes: (
 
         color: var(--tabs-trigger-fg);
         background-color: var(--tabs-trigger-bg);
-        border-radius: calc(vars.$field-radius * 2.3);
+        border-radius: var(--tabs-trigger-radius);
 
         cursor: pointer;
         user-select: none;

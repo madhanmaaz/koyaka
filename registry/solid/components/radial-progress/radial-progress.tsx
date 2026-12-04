@@ -1,5 +1,5 @@
-import { JSX, splitProps } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Size, Color } from "../../helpers/types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -14,32 +14,32 @@ interface RadialProgressProps extends JSX.HTMLAttributes<HTMLDivElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function RadialProgress(props: RadialProgressProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "value",
         "size",
         "color",
         "thickness",
         "style",
-
         "class",
         "children",
-    ]);
+    );
 
-    const value = () => Math.min(Math.max(local.value ?? 0, 0), 100);
+    const value = () => Math.min(Math.max(props.value ?? 0, 0), 100);
 
     return (
         <div
-            class={cn("radial-progress", local.size, local.color, local.class)}
+            class={["radial-progress", props.size, props.color, props.class]}
             style={{
                 "--value": value(),
-                "--progress-thickness": local.thickness ?? 2,
-                ...((local.style as JSX.CSSProperties) ?? {}),
+                "--progress-thickness": props.thickness ?? 2,
+                ...((props.style as JSX.CSSProperties) ?? {}),
             }}
             role="progressbar"
             aria-valuenow={value()}
             aria-valuemin={0}
             aria-valuemax={100}
-            {...others}
+            {...rest}
         >
             <svg viewBox="0 0 36 36" aria-hidden="true">
                 <circle
@@ -49,6 +49,7 @@ function RadialProgress(props: RadialProgressProps) {
                     r="16"
                     fill="none"
                 />
+
                 <circle
                     class="radial-fill"
                     cx="18"
@@ -60,8 +61,9 @@ function RadialProgress(props: RadialProgressProps) {
                     stroke-dashoffset={100 - value()}
                 />
             </svg>
+
             <span class="radial-label" aria-hidden="true">
-                {local.children ?? `${value()}%`}
+                {props.children ?? `${value()}%`}
             </span>
         </div>
     );

@@ -1,17 +1,18 @@
 import {
-    createComputed,
     createContext,
     createEffect,
     createMemo,
+    createRenderEffect,
     createSignal,
-    on,
+    omit,
     onCleanup,
-    splitProps,
+    untrack,
     useContext,
 } from "solid-js";
-import type { JSX, ParentProps } from "solid-js";
+import type { ParentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
-import { cn, getAnimations, lockScroll } from "../helpers/utils";
+import { getAnimations, lockScroll } from "../helpers/utils";
 import { globalEscapeStack } from "../helpers/escapeStack";
 import { addGlobalEvent } from "../helpers/events";
 
@@ -33,14 +34,11 @@ interface OverlayContextValue {
     setRootRef: (el: HTMLElement | undefined) => void;
 }
 
+// no default value: useContext throws when there is no <OverlayEngine> above
 const OverlayContext = createContext<OverlayContextValue>();
 
 function useOverlay(): OverlayContextValue {
-    const ctx = useContext(OverlayContext);
-    if (!ctx) {
-        throw new Error("useOverlay must be used inside <OverlayEngine>");
-    }
-    return ctx;
+    return useContext(OverlayContext);
 }
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -92,15 +90,16 @@ function OverlayEngine(props: ParentProps<OverlayEngineProps>) {
 
     // ─── State ────────────────────────────────────────────────────────────────
     const isControlled = () => props.open !== undefined;
+    // initial value only, so it is read untracked
     const [internalOpen, setInternalOpen] = createSignal(
-        props.defaultOpen ?? false,
+        untrack(() => props.defaultOpen ?? false),
     );
 
     const isOpen = () =>
         isControlled() ? (props.open as boolean) : internalOpen();
 
     // rendered from open until the close animation ends
-    const [isActive, setIsActive] = createSignal(isOpen());
+    const [isActive, setIsActive] = createSignal(untrack(isOpen));
     const [isClosing, setIsClosing] = createSignal(false);
 
     function setOpen(value: boolean) {
@@ -124,43 +123,43 @@ function OverlayEngine(props: ParentProps<OverlayEngineProps>) {
     // can't close an overlay that was re-opened in the meantime
     let closeToken = 0;
 
-    createComputed(
-        on(isOpen, (open) => {
-            const token = ++closeToken;
+    // a render effect (createComputed is gone in 2.0): it runs before the
+    // user effects, so `.closing` reaches the DOM before the microtask below
+    createRenderEffect(isOpen, (open) => {
+        const token = ++closeToken;
 
-            if (open) {
-                setIsClosing(false);
-                setIsActive(true);
-                return;
-            }
+        if (open) {
+            setIsClosing(false);
+            setIsActive(true);
+            return;
+        }
 
-            if (!isActive()) return;
+        // untracked: the effect only follows isOpen
+        if (!untrack(isActive)) return;
 
-            // .closing reaches the DOM before the microtask below runs
-            setIsClosing(true);
+        setIsClosing(true);
 
-            queueMicrotask(() => {
+        queueMicrotask(() => {
+            if (token !== closeToken) return;
+
+            const finish = () => {
                 if (token !== closeToken) return;
 
-                const finish = () => {
-                    if (token !== closeToken) return;
+                setIsClosing(false);
+                setIsActive(false);
+            };
 
-                    setIsClosing(false);
-                    setIsActive(false);
-                };
+            const animations = root
+                ? getAnimations(root, { subtree: true })
+                : undefined;
 
-                const animations = root
-                    ? getAnimations(root, { subtree: true })
-                    : undefined;
-
-                if (animations?.hasAnimations) {
-                    animations.allSettled(finish);
-                } else {
-                    finish();
-                }
-            });
-        }),
-    );
+            if (animations?.hasAnimations) {
+                animations.allSettled(finish);
+            } else {
+                finish();
+            }
+        });
+    });
 
     // ─── Actions ──────────────────────────────────────────────────────────────
     const show = () => setOpen(true);
@@ -223,18 +222,19 @@ function OverlayEngine(props: ParentProps<OverlayEngineProps>) {
     }
 
     // ─── Effects ──────────────────────────────────────────────────────────────
-    // scroll lock lasts through the close animation, and the lock is counted
-    createEffect(() => {
-        if (!isActive()) return;
+    // scroll lock lasts through the close animation, and the lock is counted;
+    // lockScroll returns the unlock function, which is the effect's cleanup
+    createEffect(isActive, (active) => {
+        if (!active) return;
 
-        onCleanup(lockScroll());
+        return lockScroll();
     });
 
     // listeners, escape stack and focus follow the state
     const isListening = createMemo(() => isActive() && !isClosing());
 
-    createEffect(() => {
-        if (!isListening()) return;
+    createEffect(isListening, (listening) => {
+        if (!listening) return;
 
         const previousFocus = document.activeElement as HTMLElement | null;
 
@@ -244,7 +244,7 @@ function OverlayEngine(props: ParentProps<OverlayEngineProps>) {
 
         focusInside();
 
-        onCleanup(() => {
+        return () => {
             stopEscape();
             stopTab();
             globalEscapeStack.remove(owner);
@@ -253,15 +253,16 @@ function OverlayEngine(props: ParentProps<OverlayEngineProps>) {
             if (previousFocus?.isConnected) {
                 previousFocus.focus({ preventScroll: true });
             }
-        });
+        };
     });
 
     onCleanup(() => {
         closeToken++;
     });
 
+    // in Solid 2.0 the context itself is the provider
     return (
-        <OverlayContext.Provider
+        <OverlayContext
             value={{
                 isOpen,
                 isActive,
@@ -274,18 +275,14 @@ function OverlayEngine(props: ParentProps<OverlayEngineProps>) {
             }}
         >
             {props.children}
-        </OverlayContext.Provider>
+        </OverlayContext>
     );
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-// keeps the user's own handler working (function or [handler, data])
+// keeps the user's own handler working
 function callHandler<E extends Event>(handler: unknown, e: E) {
-    if (typeof handler === "function") {
-        handler(e);
-    } else if (Array.isArray(handler)) {
-        handler[0](handler[1], e);
-    }
+    if (typeof handler === "function") handler(e);
 }
 
 // ─── Parts ────────────────────────────────────────────────────────────────────
@@ -295,23 +292,19 @@ interface PressableProps extends JSX.HTMLAttributes<HTMLSpanElement> {
 
 // a non-button element that acts like a button: click, Enter and Space
 function Pressable(props: PressableProps) {
-    const [local, others] = splitProps(props, [
-        "onPress",
-        "onClick",
-        "onKeyDown",
-    ]);
+    const rest = omit(props, "onPress", "onClick", "onKeyDown");
 
     return (
         <span
             role="button"
             tabindex={0}
-            {...others}
+            {...rest}
             onClick={(e) => {
-                callHandler(local.onClick, e);
-                if (!e.defaultPrevented) local.onPress();
+                callHandler(props.onClick, e);
+                if (!e.defaultPrevented) props.onPress();
             }}
             onKeyDown={(e) => {
-                callHandler(local.onKeyDown, e);
+                callHandler(props.onKeyDown, e);
                 if (e.defaultPrevented) return;
 
                 // a real <button> inside handles its own keys
@@ -319,7 +312,7 @@ function Pressable(props: PressableProps) {
 
                 if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    local.onPress();
+                    props.onPress();
                 }
             }}
         />
@@ -332,7 +325,7 @@ function OverlayTrigger(props: OverlayTriggerProps) {
     return (
         <Pressable
             aria-haspopup="dialog"
-            aria-expanded={isOpen()}
+            aria-expanded={isOpen() ? "true" : "false"}
             {...props}
             onPress={toggle}
         />
@@ -346,16 +339,16 @@ function OverlayClose(props: OverlayCloseProps) {
 }
 
 function OverlayBackdrop(props: OverlayBackdropProps) {
-    const [local, others] = splitProps(props, ["class", "variant", "onClick"]);
+    const rest = omit(props, "class", "variant", "onClick");
     const { hide } = useOverlay();
 
     return (
         <div
             aria-hidden="true"
-            {...others}
-            class={cn("overlay-backdrop", local.variant, local.class)}
+            {...rest}
+            class={["overlay-backdrop", props.variant, props.class]}
             onClick={(e) => {
-                callHandler(local.onClick, e);
+                callHandler(props.onClick, e);
                 if (!e.defaultPrevented) hide();
             }}
         />

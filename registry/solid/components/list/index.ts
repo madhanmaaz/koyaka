@@ -33,7 +33,15 @@ export {
     ListDescription,
 };
 
-type CompoundList = typeof List & {
+export default Object.assign(List, {
+    Item: ListItem,
+    Content: ListContent,
+    Start: ListStart,
+    End: ListEnd,
+    Label: ListLabel,
+    Title: ListTitle,
+    Description: ListDescription,
+}) satisfies typeof List & {
     Item: typeof ListItem;
     Content: typeof ListContent;
     Start: typeof ListStart;
@@ -42,15 +50,3 @@ type CompoundList = typeof List & {
     Title: typeof ListTitle;
     Description: typeof ListDescription;
 };
-
-const ListCompound = Object.assign(List, {
-    Item: ListItem,
-    Content: ListContent,
-    Start: ListStart,
-    End: ListEnd,
-    Label: ListLabel,
-    Title: ListTitle,
-    Description: ListDescription,
-}) satisfies CompoundList;
-
-export default ListCompound;

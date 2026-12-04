@@ -18,7 +18,7 @@
     --alert-font-size: calc(1rem * var(--alert_fs));
 
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     flex-wrap: wrap;
     gap: var(--alert-padding-y);
 
@@ -54,6 +54,7 @@
     }
 
     &-actions {
+        align-self: center;
         flex-shrink: 0;
         display: flex;
         align-items: center;

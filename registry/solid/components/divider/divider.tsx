@@ -1,6 +1,6 @@
-import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import type { Color } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -20,31 +20,32 @@ interface DividerProps extends JSX.HTMLAttributes<HTMLDivElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Divider(props: DividerProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "align",
         "orientation",
         "color",
 
         "class",
         "children",
-    ]);
+    );
 
     return (
         <div
             role="separator"
             aria-orientation={
-                local.orientation === "vertical" ? "vertical" : undefined
+                props.orientation === "vertical" ? "vertical" : undefined
             }
-            {...others}
-            class={cn(
+            {...rest}
+            class={[
                 "divider",
-                local.align,
-                local.orientation,
-                local.color,
-                local.class,
-            )}
+                props.align,
+                props.orientation,
+                props.color,
+                props.class,
+            ]}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }

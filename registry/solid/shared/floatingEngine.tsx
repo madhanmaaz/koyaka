@@ -3,8 +3,8 @@ import {
     createEffect,
     createMemo,
     createSignal,
-    on,
     onCleanup,
+    untrack,
     useContext,
 } from "solid-js";
 import type { ParentProps } from "solid-js";
@@ -41,14 +41,11 @@ interface FloatingContextValue {
     showAt: (point: FloatingPoint) => void;
 }
 
+// no default value: useContext throws when there is no <FloatingEngine> above
 const FloatingContext = createContext<FloatingContextValue>();
 
 function useFloating(): FloatingContextValue {
-    const ctx = useContext(FloatingContext);
-    if (!ctx) {
-        throw new Error("useFloating must be used inside <FloatingEngine>");
-    }
-    return ctx;
+    return useContext(FloatingContext);
 }
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -124,8 +121,9 @@ function FloatingEngine(props: ParentProps<FloatingEngineProps>) {
 
     // ─── State ────────────────────────────────────────────────────────────────
     const isControlled = () => props.open !== undefined;
+    // initial value only, so it is read untracked
     const [internalOpen, setInternalOpen] = createSignal(
-        props.defaultOpen ?? false,
+        untrack(() => props.defaultOpen ?? false),
     );
     const [isClosing, setIsClosing] = createSignal(false);
 
@@ -314,51 +312,61 @@ function FloatingEngine(props: ParentProps<FloatingEngineProps>) {
     }
 
     // ─── Effects ──────────────────────────────────────────────────────────────
-    createEffect(
-        on(isActive, (active) => {
-            if (active) applyPosition();
-            else rectPoint = null;
-        }),
-    );
+    // compute tracks isActive, apply runs on the client after render
+    createEffect(isActive, (active) => {
+        if (active) applyPosition();
+        else rectPoint = null;
+    });
 
     // listeners follow the state, so controlled and defaultOpen work too
     const isListening = createMemo(() => isActive() && !isClosing());
 
-    createEffect(() => {
-        if (!isListening()) return;
+    // compute tracks the state and the options; apply (re)attaches the listeners
+    // and returns the cleanup that removes them
+    createEffect(
+        () =>
+            isListening()
+                ? { closeType: closeType(), escape: onEscape() }
+                : null,
+        (listen) => {
+            if (!listen) return;
 
-        const stops: Array<() => void> = [];
+            const stops: Array<() => void> = [];
 
-        if (closeType() !== CLOSE_TYPE.NONE) {
-            stops.push(addGlobalEvent("click", handleGlobalClick, {}));
-            stops.push(addGlobalEvent("pointerdown", handlePointerDown, {}));
-        }
+            if (listen.closeType !== CLOSE_TYPE.NONE) {
+                stops.push(addGlobalEvent("click", handleGlobalClick, {}));
+                stops.push(
+                    addGlobalEvent("pointerdown", handlePointerDown, {}),
+                );
+            }
 
-        if (onEscape() === ON_ACTION.CLOSE) {
-            globalEscapeStack.push(escapeOwner);
-            stops.push(addGlobalEvent("keydown", handleEscape, {}));
-            stops.push(() => globalEscapeStack.remove(escapeOwner));
-        }
+            if (listen.escape === ON_ACTION.CLOSE) {
+                globalEscapeStack.push(escapeOwner);
+                stops.push(addGlobalEvent("keydown", handleEscape, {}));
+                stops.push(() => globalEscapeStack.remove(escapeOwner));
+            }
 
-        stops.push(
-            addGlobalEvent(
-                "scroll",
-                handleScroll,
-                { capture: true, passive: true },
-                window,
-            ),
-        );
-        stops.push(addGlobalEvent("resize", handleResize, false, window));
+            stops.push(
+                addGlobalEvent(
+                    "scroll",
+                    handleScroll,
+                    { capture: true, passive: true },
+                    window,
+                ),
+            );
+            stops.push(addGlobalEvent("resize", handleResize, false, window));
 
-        onCleanup(() => stops.forEach((stop) => stop()));
-    });
+            return () => stops.forEach((stop) => stop());
+        },
+    );
 
     onCleanup(() => {
         closeToken++;
     });
 
+    // in Solid 2.0 the context itself is the provider
     return (
-        <FloatingContext.Provider
+        <FloatingContext
             value={{
                 isActive,
                 isClosing,
@@ -374,7 +382,7 @@ function FloatingEngine(props: ParentProps<FloatingEngineProps>) {
             }}
         >
             {props.children}
-        </FloatingContext.Provider>
+        </FloatingContext>
     );
 }
 

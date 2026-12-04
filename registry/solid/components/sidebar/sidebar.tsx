@@ -1,7 +1,5 @@
-import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
-
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -17,50 +15,45 @@ type SidebarContentProps = JSX.HTMLAttributes<HTMLDivElement>;
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function Sidebar(props: SidebarProps) {
-    const [local, others] = splitProps(props, [
-        "iconOnly",
-
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "iconOnly", "class", "children");
 
     return (
         <div
-            {...others}
-            class={cn("sidebar", local.iconOnly && "icon-only", local.class)}
+            {...rest}
+            class={["sidebar", { "icon-only": props.iconOnly }, props.class]}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 function SidebarRow(props: SidebarRowProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div {...others} class={cn("sidebar-row", local.class)}>
-            {local.children}
+        <div {...rest} class={["sidebar-row", props.class]}>
+            {props.children}
         </div>
     );
 }
 
 // the part of a row that fades out when the sidebar is icon only
 function SidebarRowContent(props: SidebarRowContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div {...others} class={cn("sidebar-row-content", local.class)}>
-            {local.children}
+        <div {...rest} class={["sidebar-row-content", props.class]}>
+            {props.children}
         </div>
     );
 }
 
 function SidebarContent(props: SidebarContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div {...others} class={cn("sidebar-content", local.class)}>
-            {local.children}
+        <div {...rest} class={["sidebar-content", props.class]}>
+            {props.children}
         </div>
     );
 }

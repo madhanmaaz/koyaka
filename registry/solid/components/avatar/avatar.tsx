@@ -1,9 +1,9 @@
-import { Show, splitProps, JSX } from "solid-js";
+import { omit, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useAvatarImage } from "./useAvatarImage";
 import type { ImageLoadingStatus } from "./useAvatarImage";
 
-import { cn } from "../../helpers/utils";
 import type { Size, Color } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -30,80 +30,68 @@ interface AvatarPlaceholderProps extends JSX.HTMLAttributes<HTMLDivElement> {
 
 interface AvatarGroupProps extends JSX.HTMLAttributes<HTMLDivElement> {}
 
-// ─── Components ───────────────────────────────────────────────────────────────────
-function Avatar(props: AvatarProps) {
-    const [local, others] = splitProps(props, [
-        "size",
-        "color",
-        "status",
+// ─── Components ───────────────────────────────────────────────────────────────
 
-        "class",
-        "children",
-    ]);
+function Avatar(props: AvatarProps) {
+    // omit returns only the remaining props; the omitted ones are read from `props`
+    const rest = omit(props, "size", "color", "status", "class", "children");
 
     return (
         <div
-            class={cn(
+            class={[
                 "avatar",
-                local.size,
-                local.color,
-
-                local.class,
-                local.status && `status-${local.status}`,
-            )}
-
-            {...others}
+                props.size,
+                props.color,
+                props.status && `status-${props.status}`,
+                props.class,
+            ]}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 function AvatarImage(props: AvatarImageProps) {
-    const [local, others] = splitProps(props, [
-        "src",
-        "alt",
-        "fallbacks",
-        "class",
-    ]);
+    const rest = omit(props, "src", "alt", "fallbacks", "class");
 
-    const { resolvedSrc, status } = useAvatarImage({
-        src: local.src,
-        fallbacks: local.fallbacks,
-    });
+    const { resolvedSrc, status } = useAvatarImage(() => ({
+        src: props.src,
+        fallbacks: props.fallbacks,
+    }));
 
     return (
         <Show when={status() !== "error" && resolvedSrc() !== null}>
             <img
-                class={cn("avatar-image", local.class)}
+                class={["avatar-image", props.class]}
                 src={resolvedSrc()!}
-                alt={local.alt ?? ""}
-                {...others}
+                alt={props.alt ?? ""}
+                {...rest}
             />
         </Show>
     );
 }
 
 function AvatarPlaceholder(props: AvatarPlaceholderProps) {
-    const [local, others] = splitProps(props, [
-        "placeholderText",
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "placeholderText", "class", "children");
 
     return (
-        <div class="avatar-placeholder" aria-hidden="true" {...others}>
-            {local.placeholderText ?? "?"}
+        <div
+            class={["avatar-placeholder", props.class]}
+            aria-hidden="true"
+            {...rest}
+        >
+            {props.children ?? props.placeholderText ?? "?"}
         </div>
     );
 }
 
 function AvatarGroup(props: AvatarGroupProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("avatar-group", local.class)} {...others}>
-            {local.children}
+        <div class={["avatar-group", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }

@@ -1,5 +1,5 @@
-import { JSX, splitProps } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Color } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -20,48 +20,46 @@ interface AlertDescriptionProps extends JSX.HTMLAttributes<HTMLDivElement> {}
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function Alert(props: AlertProps) {
-    const [local, others] = splitProps(props, [
-        "variant",
-        "color",
-
-        "class",
-        "children",
-    ]);
+    // omit returns only the remaining props; the omitted ones are read from `props`
+    const rest = omit(props, "variant", "color", "class", "children");
 
     return (
         <div
-            class={cn("alert", local.color, local.variant, local.class)}
+            class={["alert", props.color, props.variant, props.class]}
             role="alert"
-            {...others}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 function AlertContent(props: AlertContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
+
     return (
-        <div class={cn("alert-content", local.class)} {...others}>
-            {local.children}
+        <div class={["alert-content", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function AlertTitle(props: AlertTitleProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
+
     return (
-        <div class={cn("alert-title", local.class)} {...others}>
-            {local.children}
+        <div class={["alert-title", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function AlertDescription(props: AlertDescriptionProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
+
     return (
-        <div class={cn("alert-description", local.class)} {...others}>
-            {local.children}
+        <div class={["alert-description", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }

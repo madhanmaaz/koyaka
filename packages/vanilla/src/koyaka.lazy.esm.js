@@ -31,7 +31,7 @@ const componentRegistry = {
     ".modal": createLazyComponent("overlay"),
     ".sheet": createLazyComponent("overlay"),
     ".popover": createLazyComponent("popover"),
-    ":not(input).slider": createLazyComponent("slider"),
+    ".slider:not(input)": createLazyComponent("slider"),
     ".tabs": createLazyComponent("tabs"),
     ".tooltip": createLazyComponent("tooltip"),
 };

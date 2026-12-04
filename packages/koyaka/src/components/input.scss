@@ -174,8 +174,14 @@ $input-sizes: (
 }
 
 // textarea
-.textarea,
-.input-group textarea {
+.textarea {
     line-height: 1.5;
     resize: vertical;
+}
+
+.input-group {
+    textarea {
+        line-height: 1.5;
+        resize: none;
+    }
 }

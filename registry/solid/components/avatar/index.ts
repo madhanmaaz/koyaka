@@ -11,16 +11,12 @@ export type {
 import { Avatar, AvatarImage, AvatarPlaceholder, AvatarGroup } from "./avatar";
 export { Avatar, AvatarImage, AvatarPlaceholder, AvatarGroup };
 
-type CompoundAvatar = typeof Avatar & {
+export default Object.assign(Avatar, {
+    Image: AvatarImage,
+    Placeholder: AvatarPlaceholder,
+    Group: AvatarGroup,
+}) satisfies typeof Avatar & {
     Image: typeof AvatarImage;
     Placeholder: typeof AvatarPlaceholder;
     Group: typeof AvatarGroup;
 };
-
-const AvatarCompound = Object.assign(Avatar, {
-    Image: AvatarImage,
-    Placeholder: AvatarPlaceholder,
-    Group: AvatarGroup,
-}) satisfies CompoundAvatar;
-
-export default AvatarCompound;

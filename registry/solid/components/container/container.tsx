@@ -1,5 +1,6 @@
-import { JSX, splitProps } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import type { Size } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -15,11 +16,11 @@ interface ContainerProps extends JSX.HTMLAttributes<HTMLDivElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Container(props: ContainerProps) {
-    const [local, others] = splitProps(props, ["size", "class", "children"]);
+    const rest = omit(props, "size", "class", "children");
 
     return (
-        <div class={cn("container", local.size, local.class)} {...others}>
-            {local.children}
+        <div class={["container", props.size, props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }

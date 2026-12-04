@@ -1,11 +1,5 @@
-import {
-    createMemo,
-    createSignal,
-    JSX,
-    ParentProps,
-    splitProps,
-} from "solid-js";
-import { cn } from "../../helpers/utils";
+import { createMemo, createSignal, omit, type ParentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -81,19 +75,27 @@ function usePagination(props: UsePaginationProps): UsePaginationReturn {
     const siblingCount = () => props.siblingCount ?? 1;
 
     const [uncontrolled, setUncontrolled] = createSignal(1);
+
     const page = () => (isControlled() ? props.page!() : uncontrolled());
+
     const totalPages = createMemo(() =>
         Math.max(1, Math.ceil(props.count / pageSize())),
     );
+
     const pages = createMemo(() =>
         buildPages(page(), totalPages(), siblingCount()),
     );
+
     const isFirst = () => page() <= 1;
     const isLast = () => page() >= totalPages();
 
     function goTo(p: number) {
         const clamped = Math.min(Math.max(1, p), totalPages());
-        if (!isControlled()) setUncontrolled(clamped);
+
+        if (!isControlled()) {
+            setUncontrolled(clamped);
+        }
+
         props.onPageChange?.(clamped);
     }
 
@@ -112,37 +114,37 @@ function usePagination(props: UsePaginationProps): UsePaginationReturn {
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function Pagination(props: ParentProps<PaginationProps>) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
         <nav
-            class={cn("pagination", local.class)}
+            class={["pagination", props.class]}
             aria-label="Pagination"
-            {...others}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </nav>
     );
 }
 
 function PaginationList(props: PaginationListProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("pagination-list", local.class)} {...others}>
-            {local.children}
+        <div class={["pagination-list", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function PaginationEllipsis(props: PaginationEllipsisProps) {
-    const [local, others] = splitProps(props, ["class"]);
+    const rest = omit(props, "class");
 
     return (
         <span
-            class={cn("pagination-ellipsis", local.class)}
+            class={["pagination-ellipsis", props.class]}
             aria-hidden="true"
-            {...others}
+            {...rest}
         />
     );
 }

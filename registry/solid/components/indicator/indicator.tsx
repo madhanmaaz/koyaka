@@ -1,5 +1,6 @@
-import { JSX, splitProps } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import type { Align, Placement } from "../../helpers/types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -15,37 +16,37 @@ interface IndicatorItemProps extends JSX.HTMLAttributes<HTMLDivElement> {
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function Indicator(props: IndicatorProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("indicator", local.class)} {...others}>
-            {local.children}
+        <div class={["indicator", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function IndicatorItem(props: IndicatorItemProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "placement",
         "align",
         "offset",
-
         "class",
         "children",
-    ]);
+    );
 
     return (
         <div
-            class={cn(
+            class={[
                 "indicator-item",
-                local.placement ?? "top",
-                local.align ?? "end",
-                local.class,
-            )}
-            style={{ "--indicator-offset": local.offset }}
-            {...others}
+                props.placement ?? "top",
+                props.align ?? "end",
+                props.class,
+            ]}
+            style={{ "--indicator-offset": props.offset }}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }

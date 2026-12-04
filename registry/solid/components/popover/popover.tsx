@@ -1,16 +1,12 @@
-import {
-    createContext,
-    createUniqueId,
-    splitProps,
-    useContext,
-} from "solid-js";
-import type { JSX, ParentProps } from "solid-js";
+import { createContext, createUniqueId, omit, useContext } from "solid-js";
+import type { ParentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
-import { cn } from "../../helpers/utils";
 import { FloatingEngine, useFloating } from "../../shared/floatingEngine";
 import type { FloatingEngineProps } from "../../shared/floatingEngine";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
+
 interface PopoverProps
     extends
         Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof FloatingEngineProps>,
@@ -20,7 +16,8 @@ type PopoverTriggerProps = JSX.ButtonHTMLAttributes<HTMLButtonElement>;
 type PopoverContentProps = JSX.HTMLAttributes<HTMLDivElement>;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-// keeps the user's own handler working (function or [handler, data])
+
+// Keeps the user's own handler working (function or [handler, data])
 function callHandler<E extends Event>(handler: unknown, e: E) {
     if (typeof handler === "function") {
         handler(e);
@@ -29,37 +26,41 @@ function callHandler<E extends Event>(handler: unknown, e: E) {
     }
 }
 
-// shares one id so the trigger can point at the content (aria-controls)
+// Shares one id so the trigger can point at the content (aria-controls)
 const PopoverContext = createContext<{ contentId: string }>();
 
 // ─── Popover ──────────────────────────────────────────────────────────────────
+
 function Popover(props: ParentProps<PopoverProps>) {
-    const [engine, rest] = splitProps(props, [
+    const rest = omit(
+        props,
         "placement",
         "align",
         "gap",
         "margin",
-
         "closeType",
         "onEscape",
         "onScroll",
         "onResize",
-
         "open",
         "onOpenChange",
         "defaultOpen",
-    ]);
+    );
 
     return (
         <FloatingEngine
-            {...engine}
-            placement={engine.placement ?? "bottom"}
-            align={engine.align ?? "center"}
-            gap={engine.gap ?? 8}
-
-            // popovers hold interactive content, so only outside clicks close them
-            closeType={engine.closeType ?? "outside"}
-            // the trigger toggles itself
+            placement={props.placement ?? "bottom"}
+            align={props.align ?? "center"}
+            gap={props.gap ?? 8}
+            margin={props.margin}
+            closeType={props.closeType ?? "outside"}
+            onEscape={props.onEscape}
+            onScroll={props.onScroll}
+            onResize={props.onResize}
+            open={props.open}
+            onOpenChange={props.onOpenChange}
+            defaultOpen={props.defaultOpen}
+            // Popovers hold interactive content, so only outside clicks close them
             ignoreTrigger
         >
             <PopoverRoot {...rest} />
@@ -67,29 +68,31 @@ function Popover(props: ParentProps<PopoverProps>) {
     );
 }
 
+// ─── Popover Root ─────────────────────────────────────────────────────────────
+
 function PopoverRoot(
     props: ParentProps<Omit<PopoverProps, keyof FloatingEngineProps>>,
 ) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
     const { setRootRef, isActive } = useFloating();
 
     return (
-        <PopoverContext.Provider
-            value={{ contentId: `popover-${createUniqueId()}` }}
-        >
+        <PopoverContext value={{ contentId: `popover-${createUniqueId()}` }}>
             <div
-                {...others}
+                {...rest}
                 ref={setRootRef}
-                class={cn("popover", isActive() && "active", local.class)}
+                class={["popover", { active: isActive() }, props.class]}
             >
-                {local.children}
+                {props.children}
             </div>
-        </PopoverContext.Provider>
+        </PopoverContext>
     );
 }
 
+// ─── Popover Trigger ──────────────────────────────────────────────────────────
+
 function PopoverTrigger(props: PopoverTriggerProps) {
-    const [local, others] = splitProps(props, ["class", "children", "onClick"]);
+    const rest = omit(props, "class", "children", "onClick");
     const { setTriggerRef, toggle, isActive } = useFloating();
     const ctx = useContext(PopoverContext);
 
@@ -99,21 +102,23 @@ function PopoverTrigger(props: PopoverTriggerProps) {
             aria-haspopup="dialog"
             aria-expanded={isActive()}
             aria-controls={ctx?.contentId}
-            {...others}
+            {...rest}
             ref={setTriggerRef}
-            class={cn("popover-trigger", local.class)}
+            class={["popover-trigger", props.class]}
             onClick={(e) => {
-                callHandler(local.onClick, e);
+                callHandler(props.onClick, e);
                 toggle();
             }}
         >
-            {local.children}
+            {props.children}
         </button>
     );
 }
 
+// ─── Popover Content ──────────────────────────────────────────────────────────
+
 function PopoverContent(props: PopoverContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
     const { setContentRef, isClosing } = useFloating();
     const ctx = useContext(PopoverContext);
 
@@ -121,19 +126,22 @@ function PopoverContent(props: PopoverContentProps) {
         <div
             id={ctx?.contentId}
             role="dialog"
-            {...others}
+            {...rest}
             ref={setContentRef}
-            class={cn(
-                "popover-content floating",
-                isClosing() && "closing",
-                local.class,
-            )}
+            class={[
+                "popover-content",
+                "floating",
+                { closing: isClosing() },
+                props.class,
+            ]}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 // ─── Exports ──────────────────────────────────────────────────────────────────
+
 export { Popover, PopoverTrigger, PopoverContent };
+
 export type { PopoverProps, PopoverTriggerProps, PopoverContentProps };

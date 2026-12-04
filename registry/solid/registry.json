@@ -1,6 +1,6 @@
 {
     "framework": "solid",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "dependencies": [
         "solid-js"
     ],
@@ -9,91 +9,101 @@
             "files": [
                 "components/accordion/accordion.tsx",
                 "components/accordion/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "alert": {
             "files": [
                 "components/alert/alert.tsx",
                 "components/alert/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "app-shell": {
             "files": [
                 "components/app-shell/app-shell.tsx",
                 "components/app-shell/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "avatar": {
             "files": [
                 "components/avatar/avatar.tsx",
                 "components/avatar/index.ts",
                 "components/avatar/useAvatarImage.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "badge": {
             "files": [
                 "components/badge/badge.tsx",
                 "components/badge/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "breadcrumbs": {
             "files": [
                 "components/breadcrumbs/breadcrumbs.tsx",
-                "components/breadcrumbs/index.ts",
-                "helpers/utils.ts"
+                "components/breadcrumbs/index.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "button": {
             "files": [
                 "components/button/button.tsx",
                 "components/button/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "card": {
             "files": [
                 "components/card/card.tsx",
                 "components/card/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "checkbox": {
             "files": [
                 "components/checkbox/checkbox.tsx",
                 "components/checkbox/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "container": {
             "files": [
                 "components/container/container.tsx",
                 "components/container/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "context-menu": {
             "files": [
@@ -109,97 +119,119 @@
                 "helpers/utils.ts",
                 "shared/floatingEngine.tsx"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "divider": {
             "files": [
                 "components/divider/divider.tsx",
                 "components/divider/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "dock": {
             "files": [
                 "components/dock/dock.tsx",
                 "components/dock/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "field": {
             "files": [
                 "components/field/field.tsx",
                 "components/field/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "group": {
             "files": [
                 "components/group/group.tsx",
                 "components/group/index.ts",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "indicator": {
             "files": [
                 "components/indicator/index.ts",
                 "components/indicator/indicator.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "input": {
             "files": [
                 "components/input/index.ts",
                 "components/input/input.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
+        },
+        "input-group": {
+            "files": [
+                "components/input-group/index.ts",
+                "components/input-group/input-group.tsx",
+                "helpers/types.ts"
+            ],
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "kbd": {
             "files": [
                 "components/kbd/index.ts",
                 "components/kbd/kbd.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "label": {
             "files": [
                 "components/label/index.ts",
                 "components/label/label.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "list": {
             "files": [
                 "components/list/index.ts",
                 "components/list/list.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "loader": {
             "files": [
                 "components/loader/index.ts",
                 "components/loader/loader.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "menu": {
             "files": [
@@ -213,7 +245,9 @@
                 "helpers/utils.ts",
                 "shared/floatingEngine.tsx"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "modal": {
             "files": [
@@ -225,15 +259,18 @@
                 "helpers/utils.ts",
                 "shared/overlayEngine.tsx"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "pagination": {
             "files": [
                 "components/pagination/index.ts",
-                "components/pagination/pagination.tsx",
-                "helpers/utils.ts"
+                "components/pagination/pagination.tsx"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "popover": {
             "files": [
@@ -246,61 +283,69 @@
                 "helpers/utils.ts",
                 "shared/floatingEngine.tsx"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "progress": {
             "files": [
                 "components/progress/index.ts",
                 "components/progress/progress.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "prose": {
             "files": [
                 "components/prose/index.ts",
                 "components/prose/prose.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "radial-progress": {
             "files": [
                 "components/radial-progress/index.ts",
                 "components/radial-progress/radial-progress.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "radio": {
             "files": [
                 "components/radio/index.ts",
                 "components/radio/radio.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "section": {
             "files": [
                 "components/section/index.ts",
                 "components/section/section.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "select": {
             "files": [
                 "components/select/index.ts",
                 "components/select/select.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "sheet": {
             "files": [
@@ -312,77 +357,87 @@
                 "helpers/utils.ts",
                 "shared/overlayEngine.tsx"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "sidebar": {
             "files": [
                 "components/sidebar/index.ts",
-                "components/sidebar/sidebar.tsx",
-                "helpers/utils.ts"
+                "components/sidebar/sidebar.tsx"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "skeleton": {
             "files": [
                 "components/skeleton/index.ts",
-                "components/skeleton/skeleton.tsx",
-                "helpers/utils.ts"
+                "components/skeleton/skeleton.tsx"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "slider": {
             "files": [
                 "components/slider/index.ts",
                 "components/slider/slider.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "status": {
             "files": [
                 "components/status/index.ts",
                 "components/status/status.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "switch": {
             "files": [
                 "components/switch/index.ts",
                 "components/switch/switch.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "table": {
             "files": [
                 "components/table/index.ts",
                 "components/table/table.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "tabs": {
             "files": [
                 "components/tabs/index.ts",
                 "components/tabs/tabs.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "textarea": {
             "files": [
                 "components/textarea/index.ts",
                 "components/textarea/textarea.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "toggle": {
             "files": [
@@ -390,10 +445,11 @@
                 "components/button/index.ts",
                 "components/toggle/index.ts",
                 "components/toggle/toggle.tsx",
-                "helpers/types.ts",
-                "helpers/utils.ts"
+                "helpers/types.ts"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         },
         "tooltip": {
             "files": [
@@ -406,7 +462,9 @@
                 "helpers/utils.ts",
                 "shared/floatingEngine.tsx"
             ],
-            "dependencies": []
+            "dependencies": [
+                "@solidjs/web"
+            ]
         }
     },
     "blocks": {}

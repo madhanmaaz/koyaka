@@ -32,7 +32,7 @@ const componentRegistry = {
     ".modal": overlayHandler,
     ".sheet": overlayHandler,
     ".popover": popoverHandler,
-    ":not(input).slider": sliderHandler,
+    ".slider:not(input)": sliderHandler,
     ".tabs": tabsHandler,
     ".tooltip": tooltipHandler,
 };

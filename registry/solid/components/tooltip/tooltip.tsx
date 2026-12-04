@@ -3,15 +3,15 @@ import {
     createUniqueId,
     onCleanup,
     Show,
-    splitProps,
+    omit,
     useContext,
 } from "solid-js";
-import type { JSX, ParentProps } from "solid-js";
+import type { ParentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
-import { cn } from "../../helpers/utils";
 import { FloatingEngine, useFloating } from "../../shared/floatingEngine";
 import type { FloatingEngineProps } from "../../shared/floatingEngine";
-import { Portal } from "solid-js/web";
+import { Portal } from "@solidjs/web";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 interface TooltipProps
@@ -51,22 +51,32 @@ const TooltipContext = createContext<{ contentId: string }>();
 
 // ─── Tooltip ──────────────────────────────────────────────────────────────────
 function Tooltip(props: ParentProps<TooltipProps>) {
-    const [engine, rest] = splitProps(props, [
+    const engine = {
+        placement: props.placement,
+        align: props.align,
+        gap: props.gap,
+        margin: props.margin,
+        onEscape: props.onEscape,
+        onScroll: props.onScroll,
+        onResize: props.onResize,
+    };
+
+    const rest = omit(
+        props,
         "placement",
         "align",
         "gap",
         "margin",
-
         "onEscape",
         "onScroll",
         "onResize",
-    ]);
+    );
 
     return (
         <FloatingEngine
             {...engine}
-            placement={engine.placement ?? "top"}
-            gap={engine.gap ?? 10}
+            placement={props.placement ?? "top"}
+            gap={props.gap ?? 10}
             // hover and focus control it, an outside tap closes it on touch
             closeType="outside"
             ignoreTrigger
@@ -79,12 +89,7 @@ function Tooltip(props: ParentProps<TooltipProps>) {
 function TooltipRoot(
     props: ParentProps<Omit<TooltipProps, keyof FloatingEngineProps>>,
 ) {
-    const [local, others] = splitProps(props, [
-        "showDelay",
-        "hideDelay",
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "showDelay", "hideDelay", "class", "children");
     const { show, hide, isActive, setRootRef } = useFloating();
 
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -96,7 +101,7 @@ function TooltipRoot(
 
     onCleanup(clear);
 
-    function open(delay = local.showDelay ?? DEFAULT_SHOW_DELAY) {
+    function open(delay = props.showDelay ?? DEFAULT_SHOW_DELAY) {
         clear();
 
         if (delay <= 0) {
@@ -107,7 +112,7 @@ function TooltipRoot(
         timer = setTimeout(show, delay);
     }
 
-    function close(delay = local.hideDelay ?? DEFAULT_HIDE_DELAY) {
+    function close(delay = props.hideDelay ?? DEFAULT_HIDE_DELAY) {
         clear();
 
         if (delay <= 0) {
@@ -121,44 +126,42 @@ function TooltipRoot(
     // mouseenter/mouseleave ignore child elements. The content is a DOM child
     // of the root, so hovering the content keeps it open
     return (
-        <TooltipContext.Provider
-            value={{ contentId: `tooltip-${createUniqueId()}` }}
-        >
+        <TooltipContext value={{ contentId: `tooltip-${createUniqueId()}` }}>
             <div
-                {...others}
+                {...rest}
                 ref={setRootRef}
-                class={cn("tooltip", isActive() && "active", local.class)}
+                class={["tooltip", { active: isActive() }, props.class]}
                 onMouseEnter={() => open()}
                 onMouseLeave={() => close()}
                 // keyboard: show and hide immediately
                 onFocusIn={() => open(0)}
                 onFocusOut={() => close(0)}
             >
-                {local.children}
+                {props.children}
             </div>
-        </TooltipContext.Provider>
+        </TooltipContext>
     );
 }
 
 function TooltipTrigger(props: TooltipTriggerProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
     const { setTriggerRef } = useFloating();
     const ctx = useContext(TooltipContext);
 
     return (
         <span
-            {...others}
+            {...rest}
             ref={setTriggerRef}
             aria-describedby={ctx?.contentId}
-            class={cn("tooltip-trigger", local.class)}
+            class={["tooltip-trigger", props.class]}
         >
-            {local.children}
+            {props.children}
         </span>
     );
 }
 
 function TooltipContent(props: TooltipContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
     const { setContentRef, isClosing, isActive } = useFloating();
     const ctx = useContext(TooltipContext);
 
@@ -168,15 +171,15 @@ function TooltipContent(props: TooltipContentProps) {
                 <div
                     id={ctx?.contentId}
                     role="tooltip"
-                    {...others}
+                    {...rest}
                     ref={setContentRef}
-                    class={cn(
+                    class={[
                         "tooltip-content floating",
-                        isClosing() && "closing",
-                        local.class,
-                    )}
+                        { closing: isClosing() },
+                        props.class,
+                    ]}
                 >
-                    {local.children}
+                    {props.children}
                 </div>
             </Portal>
         </Show>

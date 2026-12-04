@@ -1,5 +1,7 @@
-import { JSX, ParentProps, splitProps } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { ParentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import type { Size, Orientation } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -29,119 +31,111 @@ interface ListDescriptionProps extends JSX.HTMLAttributes<HTMLDivElement> {}
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function List(props: ParentProps<ListProps>) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "variant",
         "size",
         "orientation",
-
         "class",
         "children",
-    ]);
+    );
 
     return (
         <div
-            class={cn(
+            class={[
                 "list",
-                local.variant,
-                local.size,
-                local.orientation,
-                local.class,
-            )}
-            {...others}
+                props.variant,
+                props.size,
+                props.orientation,
+                props.class,
+            ]}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 function ListItem(props: ParentProps<ListItemProps>) {
-    const [local, others] = splitProps(props, [
-        "disabled",
-        "active",
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "disabled", "active", "class", "children");
 
     return (
         <div
-            class={cn("list-item", local.class)}
-            classList={{ active: local.active, disabled: local.disabled }}
-            aria-disabled={local.disabled}
-            aria-current={local.active ? "true" : undefined}
-            {...others}
+            class={[
+                "list-item",
+                { active: props.active, disabled: props.disabled },
+                props.class,
+            ]}
+            aria-disabled={props.disabled ? "true" : undefined}
+            aria-current={props.active ? "true" : undefined}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 function ListContent(props: ListContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("list-content", local.class)} {...others}>
-            {local.children}
+        <div class={["list-content", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function ListStart(props: ListStartProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("list-start", local.class)} {...others}>
-            {local.children}
+        <div class={["list-start", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function ListEnd(props: ListEndProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("list-end", local.class)} {...others}>
-            {local.children}
+        <div class={["list-end", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function ListLabel(props: ListLabelProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div
-            role="presentation"
-            class={cn("list-label", local.class)}
-            {...others}
-        >
-            {local.children}
+        <div role="presentation" class={["list-label", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function ListTitle(props: ListTitleProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("list-title", local.class)} {...others}>
-            {local.children}
+        <div class={["list-title", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function ListDescription(props: ListDescriptionProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("list-description", local.class)} {...others}>
-            {local.children}
+        <div class={["list-description", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 // ─── Exports ──────────────────────────────────────────────────────────────────
-
-
 
 export {
     List,

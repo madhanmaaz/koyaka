@@ -13,16 +13,12 @@ import {
 } from "./breadcrumbs";
 export { Breadcrumbs, BreadcrumbsItem, BreadcrumbsButton, BreadcrumbsLink };
 
-type CompoundBreadcrumbs = typeof Breadcrumbs & {
+export default Object.assign(Breadcrumbs, {
+    Item: BreadcrumbsItem,
+    Button: BreadcrumbsButton,
+    Link: BreadcrumbsLink,
+}) satisfies typeof Breadcrumbs & {
     Item: typeof BreadcrumbsItem;
     Button: typeof BreadcrumbsButton;
     Link: typeof BreadcrumbsLink;
 };
-
-const BreadcrumbsCompound = Object.assign(Breadcrumbs, {
-    Item: BreadcrumbsItem,
-    Button: BreadcrumbsButton,
-    Link: BreadcrumbsLink,
-}) satisfies CompoundBreadcrumbs;
-
-export default BreadcrumbsCompound;

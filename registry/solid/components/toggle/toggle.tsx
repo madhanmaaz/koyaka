@@ -1,9 +1,8 @@
-import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { ButtonVariant } from "../button";
 
-import { cn } from "../../helpers/utils";
 import type { Color, SizeVariant } from "../../helpers/types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -32,57 +31,56 @@ interface ToggleProps extends Omit<
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Toggle(props: ToggleProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "type",
         "variant",
         "size",
         "color",
         "disabled",
         "loading",
-
         "name",
         "value",
         "checked",
         "defaultChecked",
         "onChange",
-        "aria-label", // names the input, which a label's aria-label wouldn't
-
+        "aria-label",
         "class",
         "children",
-    ]);
+    );
 
-    const isControlled = () => local.checked !== undefined;
-    const isDisabled = () => Boolean(local.disabled || local.loading);
+    const isControlled = () => props.checked !== undefined;
+    const isDisabled = () => Boolean(props.disabled || props.loading);
 
     return (
         <div
-            {...others}
-            class={cn("toggle")}
-            aria-busy={local.loading || undefined}
+            {...rest}
+            class={["toggle"]}
+            aria-busy={props.loading || undefined}
         >
             <input
-                type={local.type ?? "checkbox"}
-                name={local.name}
-                value={local.value || ""}
-                checked={isControlled() ? local.checked : local.defaultChecked}
+                type={props.type ?? "checkbox"}
+                name={props.name}
+                value={props.value || ""}
+                checked={isControlled() ? props.checked : props.defaultChecked}
                 disabled={isDisabled()}
-                aria-label={local["aria-label"]}
+                aria-label={props["aria-label"]}
                 onChange={(event) =>
-                    local.onChange?.(event.currentTarget.checked, event)
+                    props.onChange?.(event.currentTarget.checked, event)
                 }
             />
             <span
-                class={cn(
+                class={[
                     "button",
-                    local.class,
-                    local.variant,
-                    local.size,
-                    local.color,
-                    local.loading && "loading",
-                    local.disabled && "disabled",
-                )}
+                    props.class,
+                    props.variant,
+                    props.size,
+                    props.color,
+                    { loading: props.loading },
+                    { disabled: props.disabled },
+                ]}
             >
-                {local.children}
+                {props.children}
             </span>
         </div>
     );

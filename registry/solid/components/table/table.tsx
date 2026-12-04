@@ -1,5 +1,5 @@
-import { JSX, splitProps } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Size } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -23,81 +23,81 @@ type ThProps = JSX.ThHTMLAttributes<HTMLTableCellElement>;
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function Table(props: TableProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "size",
         "variant",
         "hoverable",
-
         "class",
         "children",
-    ]);
+    );
 
     return (
         <div
-            {...others}
-            class={cn(
+            {...rest}
+            class={[
                 "table",
-                local.size,
-                local.variant,
-                local.hoverable && "hoverable",
-                local.class,
-            )}
+                props.size,
+                props.variant,
+                { hoverable: props.hoverable },
+                props.class,
+            ]}
         >
-            <table>{local.children}</table>
+            <table>{props.children}</table>
         </div>
     );
 }
 
 function Thead(props: TheadProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <thead {...others} class={cn("table-head", local.class)}>
-            {local.children}
+        <thead {...rest} class={["table-head", props.class]}>
+            {props.children}
         </thead>
     );
 }
 
 function Tbody(props: TbodyProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <tbody {...others} class={cn("table-body", local.class)}>
-            {local.children}
+        <tbody {...rest} class={["table-body", props.class]}>
+            {props.children}
         </tbody>
     );
 }
 
 function Tr(props: TrProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <tr {...others} class={cn("table-row", local.class)}>
-            {local.children}
+        <tr {...rest} class={["table-row", props.class]}>
+            {props.children}
         </tr>
     );
 }
 
 function Td(props: TdProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <td {...others} class={cn("table-cell", local.class)}>
-            {local.children}
+        <td {...rest} class={["table-cell", props.class]}>
+            {props.children}
         </td>
     );
 }
 
 function Th(props: ThProps) {
-    const [local, others] = splitProps(props, ["class", "children", "scope"]);
+    const rest = omit(props, "class", "children", "scope");
 
     return (
         <th
-            {...others}
-            scope={local.scope ?? "col"}
-            class={cn("table-header-cell", local.class)}
+            {...rest}
+            scope={props.scope ?? "col"}
+            class={["table-header-cell", props.class]}
         >
-            {local.children}
+            {props.children}
         </th>
     );
 }

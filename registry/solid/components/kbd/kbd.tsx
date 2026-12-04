@@ -1,6 +1,6 @@
-import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import type { Size } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -19,30 +19,21 @@ type KbdGroupProps = JSX.HTMLAttributes<HTMLSpanElement>;
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function Kbd(props: KbdProps) {
-    const [local, others] = splitProps(props, [
-        "variant",
-        "size",
-
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "variant", "size", "class", "children");
 
     return (
-        <kbd
-            {...others}
-            class={cn("kbd", local.variant, local.size, local.class)}
-        >
-            {local.children}
+        <kbd {...rest} class={["kbd", props.variant, props.size, props.class]}>
+            {props.children}
         </kbd>
     );
 }
 
 function KbdGroup(props: KbdGroupProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <span {...others} class={cn("kbd-group", local.class)}>
-            {local.children}
+        <span {...rest} class={["kbd-group", props.class]}>
+            {props.children}
         </span>
     );
 }

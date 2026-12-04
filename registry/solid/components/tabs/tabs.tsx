@@ -2,12 +2,12 @@ import {
     createContext,
     createSignal,
     createUniqueId,
+    omit,
     Show,
+    untrack,
     useContext,
-    splitProps,
 } from "solid-js";
-import type { JSX } from "solid-js";
-import { cn } from "../../helpers/utils";
+import type { JSX } from "@solidjs/web";
 import type { Placement, Size, Color } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -24,14 +24,12 @@ interface TabsContextValue {
     setActive: (value: string) => void;
 }
 
+// Solid 2.0: the context is its own provider, and useContext throws
+// ContextNotFoundError when no <Tabs> is mounted above.
 const TabsContext = createContext<TabsContextValue>();
 
 function useTabs(): TabsContextValue {
-    const ctx = useContext(TabsContext);
-    if (!ctx) {
-        throw new Error("<Tabs.*> must be used inside <Tabs>");
-    }
-    return ctx;
+    return useContext(TabsContext);
 }
 
 // keeps the user's own handler working (function or [handler, data])
@@ -75,7 +73,9 @@ interface TabsContentProps extends JSX.HTMLAttributes<HTMLDivElement> {
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function Tabs(props: TabsProps) {
-    const [local, others] = splitProps(props, [
+    // omit returns only the remaining props; the omitted ones are read from `props`
+    const rest = omit(
+        props,
         "defaultValue",
         "value",
         "onValueChange",
@@ -87,129 +87,126 @@ function Tabs(props: TabsProps) {
 
         "class",
         "children",
-    ]);
+    );
 
     const id = createUniqueId();
 
-    const isControlled = () => local.value !== undefined;
+    const isControlled = () => props.value !== undefined;
+    // defaultValue only seeds the uncontrolled state, so it is read once on purpose
     const [internalActive, setInternalActive] = createSignal(
-        local.defaultValue ?? "",
+        untrack(() => props.defaultValue ?? ""),
     );
-    const active = () => (isControlled() ? local.value! : internalActive());
+    const active = () => (isControlled() ? props.value! : internalActive());
 
     function setActive(value: string) {
         if (!isControlled()) {
             setInternalActive(value);
         }
-        local.onValueChange?.(value);
+        props.onValueChange?.(value);
     }
 
     return (
-        <TabsContext.Provider value={{ id, active, setActive }}>
+        <TabsContext value={{ id, active, setActive }}>
             <div
-                {...others}
-                class={cn(
+                {...rest}
+                class={[
                     "tabs",
-                    local.variant,
-                    local.placement,
-                    local.size,
-                    local.color,
-                    local.class,
-                )}
+                    props.variant,
+                    props.placement,
+                    props.size,
+                    props.color,
+                    props.class,
+                ]}
             >
-                {local.children}
+                {props.children}
             </div>
-        </TabsContext.Provider>
+        </TabsContext>
     );
 }
 
 function TabsList(props: TabsListProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "variant",
         "multiline",
         "fill",
 
         "class",
         "children",
-    ]);
+    );
 
     return (
         <div
             role="tablist"
-            {...others}
-            class={cn(
+            {...rest}
+            class={[
                 "tabs-list",
-                local.variant,
-                local.multiline ? "multiline" : undefined,
-                local.fill ? "fill" : undefined,
-                local.class,
-            )}
+                props.variant,
+                { multiline: props.multiline, fill: props.fill },
+                props.class,
+            ]}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 function TabsTrigger(props: TabsTriggerProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "value",
         "disabled",
         "onClick",
-
         "class",
         "children",
-    ]);
+    );
 
     const { id, active, setActive } = useTabs();
-    const isActive = () => active() === local.value;
+    const isActive = () => active() === props.value;
 
-    const triggerId = () => `${id}-trigger-${local.value}`;
-    const panelId = () => `${id}-panel-${local.value}`;
+    const triggerId = () => `${id}-trigger-${props.value}`;
+    const panelId = () => `${id}-panel-${props.value}`;
 
     return (
         <button
             type="button"
-            {...others}
+            {...rest}
             id={triggerId()}
             role="tab"
-            aria-selected={isActive()}
+            aria-selected={isActive() ? "true" : "false"}
             aria-controls={panelId()}
-            disabled={local.disabled}
-            class={cn(
-                "tabs-trigger",
-                isActive() ? "active" : undefined,
-                local.class,
-            )}
+            disabled={props.disabled}
+            class={["tabs-trigger", { active: isActive() }, props.class]}
             onClick={(e) => {
-                callHandler(local.onClick, e);
-                if (!e.defaultPrevented && !local.disabled) {
-                    setActive(local.value);
+                callHandler(props.onClick, e);
+                if (!e.defaultPrevented && !props.disabled) {
+                    setActive(props.value);
                 }
             }}
         >
-            {local.children}
+            {props.children}
         </button>
     );
 }
 
 function TabsContent(props: TabsContentProps) {
-    const [local, others] = splitProps(props, ["value", "class", "children"]);
+    const rest = omit(props, "value", "class", "children");
     const { id, active } = useTabs();
 
-    const triggerId = () => `${id}-trigger-${local.value}`;
-    const panelId = () => `${id}-panel-${local.value}`;
+    const triggerId = () => `${id}-trigger-${props.value}`;
+    const panelId = () => `${id}-panel-${props.value}`;
 
     return (
-        <Show when={active() === local.value}>
+        <Show when={active() === props.value}>
             <div
-                tabIndex={0}
-                {...others}
+                tabindex={0}
+                {...rest}
                 id={panelId()}
                 role="tabpanel"
                 aria-labelledby={triggerId()}
-                class={cn("tabs-content", "active", local.class)}
+                class={["tabs-content", "active", props.class]}
             >
-                {local.children}
+                {props.children}
             </div>
         </Show>
     );

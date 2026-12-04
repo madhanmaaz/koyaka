@@ -82,6 +82,8 @@ function runBuild() {
             sourceMap: false,
         });
     }
+
+    console.log("[+] Done.");
 }
 
 function runWatch() {

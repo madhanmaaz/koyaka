@@ -68,10 +68,11 @@ $slider-sizes: (
 
         width: 100%;
         overflow: hidden; // clips the 100vw fill extension (webkit)
+        background: transparent; // dark color schemes give range inputs a gray background
         border-radius: var(--slider-radius);
         cursor: pointer;
 
-        &:focus-visible {
+        &:focus-visible::-webkit-slider-thumb {
             outline: vars.$outline;
             outline-offset: vars.$outline-width;
         }
@@ -119,66 +120,83 @@ $slider-sizes: (
         background-color: var(--slider-track);
     }
 
-    &-fill {
-        position: absolute;
-        top: 0;
-        height: var(--slider-height);
-        border-radius: inherit;
-        background-color: var(--slider-color);
-    }
+    // range slider: a wrapper around plain range inputs on one track.
+    // JS writes the input values as percentages (0 to 100) to
+    // --slider-start (first input) and --slider-end (second input).
+    // The lower and the higher one are picked in CSS, so the thumbs can cross.
+    &:not(input) {
+        --slider-start: 0;
+        --slider-end: 100;
+        --slider-low: min(var(--slider-start), var(--slider-end));
+        --slider-high: max(var(--slider-start), var(--slider-end));
+        --slider-thumb-ring: var(--bg-100);
 
-    &-thumb {
-        border: 1px solid vars.$theme-bg-100;
-        position: absolute;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        z-index: 1;
-
-        @include slider-thumb;
-
-        cursor: pointer;
-        transition: box-shadow 0.15s ease;
-
-        &:active {
-            box-shadow: 0 0 0 1px var(--slider-color);
-        }
-
-        &:focus-visible {
-            outline: vars.$outline;
-            outline-offset: vars.$outline-width;
-        }
-    }
-
-    // step dots
-    &-steps {
-        position: absolute;
-        inset-inline: 0;
-        top: 50%;
-        transform: translateY(-50%);
-
-        display: flex;
+        display: grid;
         align-items: center;
-        justify-content: space-between;
+        isolation: isolate;
 
-        pointer-events: none;
-    }
-
-    &-step {
-        width: calc(var(--slider-height) * 0.7);
-        height: calc(var(--slider-height) * 0.7);
-        border-radius: 50%;
-        background-color: var(--slider-color);
-
-        // end dots sit under the thumb at 0% and 100%
-        &:first-child,
-        &:last-child {
-            opacity: 0;
+        // the fill runs from thumb center to thumb center
+        &::after {
+            content: "";
+            position: absolute;
+            inset-block: 0;
+            inset-inline-start: calc(
+                var(--slider-low) / 100 * (100% - var(--slider-thumb)) +
+                    var(--slider-thumb) / 2
+            );
+            inset-inline-end: calc(
+                (100 - var(--slider-high)) / 100 *
+                    (100% - var(--slider-thumb)) + var(--slider-thumb) / 2
+            );
+            border-radius: inherit;
+            background-color: var(--slider-color);
         }
-    }
 
-    @include mixins.reduced-motion {
-        &-thumb {
-            transition: none;
+        > input {
+            -webkit-appearance: none;
+            appearance: none;
+
+            grid-area: 1 / 1;
+            position: absolute;
+            z-index: 1;
+            width: 100%;
+            height: var(--slider-thumb);
+            background: transparent; // dark color schemes give range inputs a gray background
+            pointer-events: none; // only the thumbs take the pointer
+
+            // the thumb under the pointer or focus stays on top when they overlap
+            &:is(:hover, :focus, :active) {
+                z-index: 2;
+            }
+
+            &:focus-visible::-webkit-slider-thumb {
+                outline: vars.$outline;
+                outline-offset: vars.$outline-width;
+            }
+
+            &::-webkit-slider-thumb {
+                @include slider-thumb;
+
+                -webkit-appearance: none;
+                appearance: none;
+                pointer-events: auto;
+                cursor: pointer;
+                box-shadow: 0 0 0 vars.$border-width var(--slider-thumb-ring);
+            }
+
+            &::-moz-range-thumb {
+                @include slider-thumb;
+
+                border: 0;
+                pointer-events: auto;
+                cursor: pointer;
+                box-shadow: 0 0 0 vars.$outline-width var(--slider-thumb-ring);
+            }
+
+            &::-moz-range-track,
+            &::-moz-range-progress {
+                background: transparent;
+            }
         }
     }
 

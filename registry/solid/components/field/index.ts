@@ -28,20 +28,16 @@ export {
     FieldSet,
 };
 
-type CompoundField = typeof Field & {
+export default Object.assign(Field, {
+    Section: FieldSection,
+    Title: FieldTitle,
+    Description: FieldDescription,
+    Group: FieldGroup,
+    Help: FieldHelp,
+}) satisfies typeof Field & {
     Section: typeof FieldSection;
     Title: typeof FieldTitle;
     Description: typeof FieldDescription;
     Group: typeof FieldGroup;
     Help: typeof FieldHelp;
 };
-
-const FieldCompound = Object.assign(Field, {
-    Section: FieldSection,
-    Title: FieldTitle,
-    Description: FieldDescription,
-    Group: FieldGroup,
-    Help: FieldHelp,
-}) satisfies CompoundField;
-
-export default FieldCompound;

@@ -1,81 +1,82 @@
-import { JSX, ParentProps, splitProps } from "solid-js";
-
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
-interface BreadcrumbsProps extends JSX.HTMLAttributes<HTMLDivElement> {}
+
+interface BreadcrumbsProps extends JSX.HTMLAttributes<HTMLElement> {}
 
 interface BreadcrumbsItemProps extends JSX.HTMLAttributes<HTMLDivElement> {}
 
-interface BreadcrumbsButtonProps extends JSX.HTMLAttributes<HTMLButtonElement> {
+interface BreadcrumbsButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement> {
     disabled?: boolean;
     active?: boolean;
 }
 
-interface BreadcrumbsLinkProps extends JSX.HTMLAttributes<HTMLAnchorElement> {
+interface BreadcrumbsLinkProps extends JSX.AnchorHTMLAttributes<HTMLAnchorElement> {
     active?: boolean;
 }
 
 // ─── Components ───────────────────────────────────────────────────────────────
-function Breadcrumbs(props: ParentProps<BreadcrumbsProps>) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+
+function Breadcrumbs(props: BreadcrumbsProps) {
+    // omit returns only the remaining props; the omitted ones are read from `props`
+    const rest = omit(props, "class", "children");
 
     return (
         <nav
             aria-label="Breadcrumb"
-            class={cn("breadcrumbs", local.class)}
-            {...others}
+            class={["breadcrumbs", props.class]}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </nav>
     );
 }
 
-function BreadcrumbsItem(props: ParentProps<BreadcrumbsItemProps>) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+function BreadcrumbsItem(props: BreadcrumbsItemProps) {
+    const rest = omit(props, "class", "children");
 
     return (
-        <div class={cn("breadcrumbs-item", local.class)} {...others}>
-            {local.children}
+        <div class={["breadcrumbs-item", props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
 
 function BreadcrumbsButton(props: BreadcrumbsButtonProps) {
-    const [local, others] = splitProps(props, [
-        "class",
-        "children",
-        "disabled",
-        "active",
-    ]);
+    const rest = omit(props, "class", "children", "disabled", "active");
 
     return (
         <button
-            class={cn("breadcrumbs-action", local.class)}
-            classList={{
-                active: local.active,
-            }}
-            aria-disabled={local.disabled || undefined}
-            disabled={local.disabled}
-            {...others}
+            type="button"
+            class={[
+                "breadcrumbs-action",
+                { active: props.active },
+                props.class,
+            ]}
+            aria-disabled={props.disabled ? "true" : undefined}
+            disabled={props.disabled}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </button>
     );
 }
 
 function BreadcrumbsLink(props: BreadcrumbsLinkProps) {
-    const [local, others] = splitProps(props, ["class", "children", "active"]);
+    const rest = omit(props, "class", "children", "active");
 
     return (
         <a
-            class={cn("breadcrumbs-action", local.class)}
-            classList={{
-                active: local.active,
-            }}
-            {...others}
+            class={[
+                "breadcrumbs-action",
+                { active: props.active },
+                props.class,
+            ]}
+            aria-current={props.active ? "page" : undefined}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </a>
     );
 }

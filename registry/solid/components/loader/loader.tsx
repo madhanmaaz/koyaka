@@ -1,5 +1,7 @@
-import { JSX, ParentProps, splitProps } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { ParentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import type { Size, Color } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -18,7 +20,8 @@ interface LoaderProps extends JSX.HTMLAttributes<HTMLDivElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Loader(props: ParentProps<LoaderProps>) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "variant",
         "size",
         "color",
@@ -26,29 +29,28 @@ function Loader(props: ParentProps<LoaderProps>) {
 
         "class",
         "children",
-    ]);
+    );
 
     return (
         <div
-            class={cn(
+            class={[
                 "loader",
-                local.variant,
-                local.size,
-                local.color,
-                local.class,
-            )}
+                props.variant,
+                props.size,
+                props.color,
+                props.class,
+            ]}
             role="status"
-            aria-label={local.label ?? "Loading..."}
+            aria-label={props.label ?? "Loading..."}
             aria-live="polite"
-            {...others}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </div>
     );
 }
 
 // ─── Exports ──────────────────────────────────────────────────────────────────
-
 
 export { Loader };
 

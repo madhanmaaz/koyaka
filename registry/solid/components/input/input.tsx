@@ -1,6 +1,5 @@
-import { JSX, splitProps } from "solid-js";
-
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Size, Color } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -18,23 +17,18 @@ interface InputProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Input(props: InputProps) {
-    const [local, others] = splitProps(props, [
-        "variant",
-        "size",
-        "color",
-        "class",
-    ]);
+    const rest = omit(props, "variant", "size", "color", "class");
 
     return (
         <input
-            class={cn(
+            class={[
                 "input",
-                local.variant,
-                local.size,
-                local.color,
-                local.class,
-            )}
-            {...others}
+                props.variant,
+                props.size,
+                props.color,
+                props.class,
+            ]}
+            {...rest}
         />
     );
 }

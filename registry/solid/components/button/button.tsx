@@ -1,5 +1,5 @@
-import { JSX, splitProps } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { Color, SizeVariant } from "../../helpers/types";
 
@@ -17,7 +17,7 @@ type Variant =
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
-interface ButtonProps extends JSX.HTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: Variant;
     size?: SizeVariant;
     color?: Color;
@@ -28,36 +28,35 @@ interface ButtonProps extends JSX.HTMLAttributes<HTMLButtonElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Button(props: ButtonProps) {
-    const [local, others] = splitProps(props, [
+    // omit returns only the remaining props; the omitted ones are read from `props`
+    const rest = omit(
+        props,
         "variant",
         "size",
         "color",
         "disabled",
         "loading",
-
         "class",
         "children",
-    ]);
+    );
 
-    const isDisabled = () => local.disabled || local.loading;
+    const isDisabled = () => props.disabled || props.loading;
 
     return (
         <button
             disabled={isDisabled()}
-            aria-busy={local.loading}
-            class={cn(
+            aria-busy={props.loading ? "true" : undefined}
+            class={[
                 "button",
-                local.variant,
-                local.size,
-                local.color,
-                local.class,
-            )}
-            classList={{
-                loading: local.loading,
-            }}
-            {...others}
+                props.variant,
+                props.size,
+                props.color,
+                props.class,
+                { loading: props.loading },
+            ]}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </button>
     );
 }

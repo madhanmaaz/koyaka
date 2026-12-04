@@ -1,6 +1,6 @@
-import { JSX, splitProps } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
-import { cn } from "../../helpers/utils";
 import type { Size, Color } from "../../helpers/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -24,28 +24,23 @@ interface BadgeProps extends JSX.HTMLAttributes<HTMLSpanElement> {
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
-function Badge(props: BadgeProps) {
-    const [local, others] = splitProps(props, [
-        "variant",
-        "size",
-        "color",
 
-        "class",
-        "children",
-    ]);
+function Badge(props: BadgeProps) {
+    // omit returns only the remaining props; the omitted ones are read from `props`
+    const rest = omit(props, "variant", "size", "color", "class", "children");
 
     return (
         <span
-            class={cn(
+            class={[
                 "badge",
-                local.variant,
-                local.size,
-                local.color,
-                local.class,
-            )}
-            {...others}
+                props.variant,
+                props.size,
+                props.color,
+                props.class,
+            ]}
+            {...rest}
         >
-            {local.children}
+            {props.children}
         </span>
     );
 }

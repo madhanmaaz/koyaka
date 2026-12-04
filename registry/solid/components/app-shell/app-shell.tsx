@@ -1,6 +1,5 @@
-import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Placement } from "../../helpers/types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -19,7 +18,10 @@ interface AppShellPaneProps extends JSX.HTMLAttributes<HTMLElement> {
     collapsed?: boolean;
     /** Below lg the pane slides in over the page instead of taking space. */
     sheet?: boolean;
-    /** Edge the sheet slides from, left when not set. Only used with `sheet`. */
+    /**
+     * Side the sheet slides from. The start side (left in LTR) when not set, and
+     * `right` is the end side. Only used with `sheet`.
+     */
     placement?: Placement;
     /** Open below lg, where panes are closed by default. */
     active?: boolean;
@@ -28,71 +30,75 @@ interface AppShellPaneProps extends JSX.HTMLAttributes<HTMLElement> {
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function AppShell(props: AppShellProps) {
-    const [local, others] = splitProps(props, ["variant", "class", "children"]);
+    // omit returns only the remaining props; the omitted ones are read from `props`
+    const rest = omit(props, "variant", "class", "children");
 
     return (
-        <div {...others} class={cn("app-shell", local.variant, local.class)}>
-            {local.children}
+        <div {...rest} class={["app-shell", props.variant, props.class]}>
+            {props.children}
         </div>
     );
 }
 
 function AppShellHeader(props: AppShellHeaderProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <header {...others} class={cn("app-shell-header", local.class)}>
-            {local.children}
+        <header {...rest} class={["app-shell-header", props.class]}>
+            {props.children}
         </header>
     );
 }
 
 function AppShellContent(props: AppShellContentProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <div {...others} class={cn("app-shell-content", local.class)}>
-            {local.children}
+        <div {...rest} class={["app-shell-content", props.class]}>
+            {props.children}
         </div>
     );
 }
 
 function AppShellMain(props: AppShellMainProps) {
-    const [local, others] = splitProps(props, ["class", "children"]);
+    const rest = omit(props, "class", "children");
 
     return (
-        <main {...others} class={cn("app-shell-main", local.class)}>
-            {local.children}
+        <main {...rest} class={["app-shell-main", props.class]}>
+            {props.children}
         </main>
     );
 }
 
 function AppShellPane(props: AppShellPaneProps) {
-    const [local, others] = splitProps(props, [
+    const rest = omit(
+        props,
         "collapsed",
         "sheet",
         "placement",
         "active",
         "class",
         "children",
-    ]);
+    );
 
     return (
         <aside
-            {...others}
-            class={cn(
+            {...rest}
+            class={[
                 "app-shell-pane",
-                local.collapsed ? "collapsed" : undefined,
-                local.sheet ? "pane-sheet" : undefined,
-                // placement only means something for a sheet; left is the default
-                local.sheet && local.placement !== "left"
-                    ? local.placement
+                {
+                    collapsed: props.collapsed,
+                    "pane-sheet": props.sheet,
+                    active: props.active,
+                },
+                // placement only means something for a sheet; the start side is the default
+                props.sheet && props.placement !== "left"
+                    ? props.placement
                     : undefined,
-                local.active ? "active" : undefined,
-                local.class,
-            )}
+                props.class,
+            ]}
         >
-            {local.children}
+            {props.children}
         </aside>
     );
 }

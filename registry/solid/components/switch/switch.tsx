@@ -1,5 +1,5 @@
-import { splitProps, JSX } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Size, Color } from "../../helpers/types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -12,20 +12,13 @@ interface SwitchProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Switch(props: SwitchProps) {
-    const [local, others] = splitProps(props, [
-        "type",
-        "size",
-        "color",
-
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "type", "size", "color", "class", "children");
 
     return (
-        <div class={cn("switch", local.size, local.color, local.class)}>
-            <input type="checkbox" {...others} />
+        <div class={["switch", props.size, props.color, props.class]}>
+            <input type="checkbox" {...rest} />
             <span class="switch-control"></span>
-            <span>{local.children}</span>
+            <span>{props.children}</span>
         </div>
     );
 }

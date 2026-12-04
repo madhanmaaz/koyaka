@@ -1,5 +1,6 @@
-import { splitProps, JSX } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import type { Size, Color } from "../../helpers/types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -12,20 +13,13 @@ interface CheckboxProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Checkbox(props: CheckboxProps) {
-    const [local, others] = splitProps(props, [
-        "type",
-        "size",
-        "color",
-
-        "class",
-        "children",
-    ]);
+    const rest = omit(props, "type", "size", "color", "class", "children");
 
     return (
-        <div class={cn("checkbox", local.size, local.color, local.class)}>
-            <input type="checkbox" {...others} />
+        <div class={["checkbox", props.size, props.color, props.class]}>
+            <input type="checkbox" {...rest} />
             <span class="checkbox-control"></span>
-            <span>{local.children}</span>
+            <span>{props.children}</span>
         </div>
     );
 }

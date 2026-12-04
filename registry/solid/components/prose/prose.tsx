@@ -1,5 +1,5 @@
-import { JSX, splitProps } from "solid-js";
-import { cn } from "../../helpers/utils";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Size } from "../../helpers/types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -11,11 +11,11 @@ interface ProseProps extends JSX.HTMLAttributes<HTMLDivElement> {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 function Prose(props: ProseProps) {
-    const [local, others] = splitProps(props, ["size", "class", "children"]);
+    const rest = omit(props, "size", "class", "children");
 
     return (
-        <div class={cn("prose", local.size, local.class)} {...others}>
-            {local.children}
+        <div class={["prose", props.size, props.class]} {...rest}>
+            {props.children}
         </div>
     );
 }
