@@ -6,7 +6,7 @@
 @mixin pane-hidden {
     width: 0;
     opacity: 0;
-    padding-inline: 0;
+    padding-inline: 0 !important;
     overflow: hidden;
     pointer-events: none;
     visibility: hidden;

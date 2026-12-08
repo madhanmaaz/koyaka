@@ -124,20 +124,23 @@ function OverlayEngine(props: ParentProps<OverlayEngineProps>) {
     let closeToken = 0;
 
     // a render effect (createComputed is gone in 2.0): it runs before the
-    // user effects, so `.closing` reaches the DOM before the microtask below
+    // user effects, so `.closing` reaches the DOM before the microtask below.
+    // Writes are conditional: its first run happens while the component is
+    // still rendering, where a write is not allowed, and the signals above
+    // already start in the right state, so there is nothing to write then.
     createRenderEffect(isOpen, (open) => {
         const token = ++closeToken;
 
         if (open) {
-            setIsClosing(false);
-            setIsActive(true);
+            if (untrack(isClosing)) setIsClosing(false);
+            if (!untrack(isActive)) setIsActive(true);
             return;
         }
 
         // untracked: the effect only follows isOpen
         if (!untrack(isActive)) return;
 
-        setIsClosing(true);
+        if (!untrack(isClosing)) setIsClosing(true);
 
         queueMicrotask(() => {
             if (token !== closeToken) return;

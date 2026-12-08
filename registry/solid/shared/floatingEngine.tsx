@@ -158,16 +158,19 @@ function FloatingEngine(props: ParentProps<FloatingEngineProps>) {
         // in floating.scss; a forwards-filled animation would override transform
         content.style.translate = "0px 0px";
 
-        const position = computePosition({
-            trigger,
-            content,
+        const options = untrack(() => ({
             gap: gap(),
             margin: margin(),
             placement: placement(),
             align: align(),
+        }));
+
+        const position = computePosition({
+            trigger,
+            content,
+            ...options,
             rectPoint,
         });
-
         content.style.translate = `${position.left}px ${position.top}px`;
     }
 

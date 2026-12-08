@@ -36,7 +36,7 @@ const restore = () => {
     if (!previous) return;
     const { style } = document.documentElement;
     style.overflow = previous.overflow;
-    style.scrollbarGutter = previous.scrollbarGutter;
+    // style.scrollbarGutter = previous.scrollbarGutter;
     previous = null;
 };
 
@@ -47,10 +47,10 @@ export const lockScroll = () => {
         const { style } = document.documentElement;
         previous = {
             overflow: style.overflow,
-            scrollbarGutter: style.scrollbarGutter,
+            // scrollbarGutter: style.scrollbarGutter,
         };
         // gutter first, so the layout never shifts when the scrollbar disappears
-        style.scrollbarGutter = "stable";
+        // style.scrollbarGutter = "stable";
         style.overflow = "hidden";
     }
 

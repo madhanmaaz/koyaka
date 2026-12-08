@@ -1,6 +1,6 @@
 {
     "framework": "solid",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "dependencies": [
         "solid-js"
     ],
@@ -157,6 +157,16 @@
             "files": [
                 "components/group/group.tsx",
                 "components/group/index.ts",
+                "helpers/types.ts"
+            ],
+            "dependencies": [
+                "@solidjs/web"
+            ]
+        },
+        "heading": {
+            "files": [
+                "components/heading/heading.tsx",
+                "components/heading/index.ts",
                 "helpers/types.ts"
             ],
             "dependencies": [

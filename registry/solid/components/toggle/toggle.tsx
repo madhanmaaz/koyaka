@@ -26,6 +26,8 @@ interface ToggleProps extends Omit<
     checked?: boolean;
     defaultChecked?: boolean;
     onChange?: (checked: boolean, event: Event) => void;
+
+    groupItem?: boolean;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -47,6 +49,7 @@ function Toggle(props: ToggleProps) {
         "aria-label",
         "class",
         "children",
+        "groupItem",
     );
 
     const isControlled = () => props.checked !== undefined;
@@ -55,7 +58,7 @@ function Toggle(props: ToggleProps) {
     return (
         <div
             {...rest}
-            class={["toggle"]}
+            class={["toggle", props.class]}
             aria-busy={props.loading || undefined}
         >
             <input
@@ -72,12 +75,12 @@ function Toggle(props: ToggleProps) {
             <span
                 class={[
                     "button",
-                    props.class,
                     props.variant,
                     props.size,
                     props.color,
                     { loading: props.loading },
                     { disabled: props.disabled },
+                    { "group-item": props.groupItem },
                 ]}
             >
                 {props.children}

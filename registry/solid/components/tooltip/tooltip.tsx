@@ -51,16 +51,6 @@ const TooltipContext = createContext<{ contentId: string }>();
 
 // ─── Tooltip ──────────────────────────────────────────────────────────────────
 function Tooltip(props: ParentProps<TooltipProps>) {
-    const engine = {
-        placement: props.placement,
-        align: props.align,
-        gap: props.gap,
-        margin: props.margin,
-        onEscape: props.onEscape,
-        onScroll: props.onScroll,
-        onResize: props.onResize,
-    };
-
     const rest = omit(
         props,
         "placement",
@@ -74,9 +64,13 @@ function Tooltip(props: ParentProps<TooltipProps>) {
 
     return (
         <FloatingEngine
-            {...engine}
             placement={props.placement ?? "top"}
+            align={props.align}
             gap={props.gap ?? 10}
+            margin={props.margin}
+            onEscape={props.onEscape}
+            onScroll={props.onScroll}
+            onResize={props.onResize}
             // hover and focus control it, an outside tap closes it on touch
             closeType="outside"
             ignoreTrigger

@@ -1,0 +1,61 @@
+@use "../abstracts/mixins";
+
+[data-theme="herzha"] {
+    color-scheme: dark;
+
+    // tight and precise
+    --box-size: 0.45rem;
+    --field-size: 0.22rem;
+    --control-size: 0.22rem;
+
+    --box-radius: 0.375rem;
+    --field-radius: 0.25rem;
+    --control-radius: 0.125rem;
+
+    @include mixins.create-theme(
+        (
+            bg: (
+                #0d0d0d,
+                #141418,
+                #1c1c24,
+                #252532,
+            ),
+            fg: (
+                #a9b1d6,
+                #787c99,
+            ),
+            primary: (
+                #a779f3,
+                #241a38,
+            ),
+            secondary: (
+                #6a85e4,
+                #1b2440,
+            ),
+            accent: (
+                #03bde5,
+                #102d36,
+            ),
+            neutral: (
+                #384059,
+                #a9b1d6,
+            ),
+            info: (
+                #7dcfff,
+                #172d3a,
+            ),
+            success: (
+                #85d0b7,
+                #1b332d,
+            ),
+            warning: (
+                #f2c98b,
+                #382d1c,
+            ),
+            error: (
+                #fb899e,
+                #3b2029,
+            ),
+        )
+    );
+}

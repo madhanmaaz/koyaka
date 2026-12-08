@@ -1,12 +1,162 @@
 @use "../abstracts/mixins";
+@use "../abstracts/variables" as vars;
+
+@mixin cyber-hover {
+    &:hover,
+    &.hovered {
+        --cyber-sweep: 100%;
+
+        box-shadow: inset 0 0 1rem
+            color-mix(in oklch, var(--cyber-glow) 28%, transparent);
+    }
+}
+
+@mixin cyber-frame(
+    $cut,
+    $line: vars.$border-color,
+    $glow: vars.$theme-secondary
+) {
+    --cyber-cut: #{$cut};
+    --cyber-cut-tr: var(--cyber-cut);
+    --cyber-cut-bl: var(--cyber-cut);
+    --cyber-line: #{$line};
+    --cyber-glow: #{$glow};
+    --cyber-line-width: #{vars.$border-width};
+    --cyber-sweep: 0%;
+
+    border-color: var(--cyber-line);
+    clip-path: polygon(
+        0 0,
+        calc(100% - var(--cyber-cut-tr)) 0,
+        100% var(--cyber-cut-tr),
+        100% 100%,
+        var(--cyber-cut-bl) 100%,
+        0 calc(100% - var(--cyber-cut-bl))
+    );
+
+    // the two diagonals, on the kept side of each cut, then the sweep under them
+    background-image:
+        linear-gradient(
+            to top right,
+            transparent calc(50% - var(--cyber-line-width)),
+            var(--cyber-line) calc(50% - var(--cyber-line-width)),
+            var(--cyber-line) 50%,
+            transparent 50%
+        ),
+        linear-gradient(
+            to bottom left,
+            transparent calc(50% - var(--cyber-line-width)),
+            var(--cyber-line) calc(50% - var(--cyber-line-width)),
+            var(--cyber-line) 50%,
+            transparent 50%
+        ),
+        linear-gradient(
+            color-mix(in oklch, var(--cyber-glow) 22%, transparent),
+            color-mix(in oklch, var(--cyber-glow) 22%, transparent)
+        );
+    background-position:
+        top right,
+        bottom left,
+        left;
+    background-size:
+        var(--cyber-cut-tr) var(--cyber-cut-tr),
+        var(--cyber-cut-bl) var(--cyber-cut-bl),
+        var(--cyber-sweep) 100%;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+
+    transition:
+        background-size 250ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease,
+        transform 100ms ease;
+
+    // clip-path also cuts off an outline, so the focus ring is drawn inside
+    &:focus-visible,
+    &.focused {
+        outline: none;
+        --cyber-line: #{vars.$theme-fg};
+        box-shadow: inset 0 0 0 vars.$outline-width vars.$theme-fg;
+    }
+
+    @media (forced-colors: active) {
+        clip-path: none;
+        background-image: none;
+        border-color: CanvasText;
+    }
+
+    @include mixins.reduced-motion {
+        transition: none;
+    }
+}
+
+// the frame takes the color of a color class
+@mixin cyber-colors {
+    @each $color in vars.$colors {
+        &.#{$color} {
+            --cyber-line: var(--#{$color});
+            --cyber-glow: var(--#{$color});
+        }
+    }
+}
+
+// ─── Glitch ───────────────────────────────────────────────────────────────────
+// A short RGB split of the text with a small jolt. The colors are the theme's own,
+// so every cyberpunk palette glitches in its own colors.
+
+@keyframes cyber-glitch {
+    0% {
+        translate: 0 0;
+        text-shadow:
+            1px 0 0 vars.$theme-primary,
+            -1px 0 0 vars.$theme-secondary;
+    }
+    25% {
+        translate: -1px 0;
+        text-shadow:
+            -2px 0 0 vars.$theme-primary,
+            2px 0 0 vars.$theme-secondary;
+    }
+    50% {
+        translate: 1px 0;
+        text-shadow:
+            2px 0 0 vars.$theme-success,
+            -2px 0 0 vars.$theme-error;
+    }
+    75%,
+    100% {
+        translate: 0 0;
+        text-shadow:
+            1px 0 0 vars.$theme-primary,
+            -1px 0 0 vars.$theme-secondary;
+    }
+}
+
+@mixin cyber-glitch-once {
+    animation: cyber-glitch 0.5s steps(2, end) 1;
+
+    @include mixins.reduced-motion {
+        animation: none;
+    }
+}
+
+@mixin cyber-glitch-loop {
+    animation: cyber-glitch 0.4s steps(2, end) infinite;
+
+    @include mixins.reduced-motion {
+        animation: none;
+    }
+}
+
+// ─── Theme ────────────────────────────────────────────────────────────────────
 
 [data-theme="cyberpunk"] {
     color-scheme: dark;
 
     // sharp, tight, terminal-like
     --box-size: 0.4rem;
-    --field-size: 0.2rem;
-    --control-size: 0.2rem;
+    --field-size: 0.22rem;
+    --control-size: 0.22rem;
 
     --box-radius: 0rem;
     --field-radius: 0rem;
@@ -63,4 +213,171 @@
             ),
         )
     );
+
+    // ─── Button ───────────────────────────────────────────────────────────
+
+    .button {
+        @include cyber-frame(
+            calc(#{vars.$ctrl-size} * 3),
+            vars.$theme-secondary,
+            vars.$theme-secondary
+        );
+        @include cyber-colors;
+        @include cyber-hover;
+
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+
+        &:hover,
+        &.hovered {
+            text-shadow: 0 0 0.6em
+                color-mix(in oklch, currentColor 45%, transparent);
+        }
+
+        // glitch once when it is hovered or focused
+        &:hover,
+        &.hovered,
+        &:focus-visible,
+        &.focused {
+            @include cyber-glitch-once;
+        }
+
+        &:active,
+        &.active {
+            transform: translateY(1px);
+        }
+
+        // a button with no border of its own has no frame line either
+        &.soft,
+        &.ghost,
+        &.ghost-soft,
+        &.link {
+            --cyber-line: transparent;
+        }
+
+        &.link {
+            clip-path: none;
+            background-image: none;
+            text-transform: none;
+        }
+    }
+
+    // inner joints of a group are square, so the strip reads as one piece
+    .group:not(.vertical) > .group-item {
+        &:not(:last-child) {
+            --cyber-cut-tr: 0px;
+        }
+        &:not(:first-child) {
+            --cyber-cut-bl: 0px;
+        }
+    }
+
+    .group.vertical > .group-item {
+        &:not(:last-child) {
+            --cyber-cut-bl: 0px;
+        }
+        &:not(:first-child) {
+            --cyber-cut-tr: 0px;
+        }
+    }
+
+    // ─── Surfaces ─────────────────────────────────────────────────────────
+
+    .card {
+        @include cyber-frame(
+            calc(#{vars.$box-size} * 3),
+            color-mix(in oklch, vars.$theme-primary 35%, vars.$border-color),
+            vars.$theme-primary
+        );
+        @include cyber-colors;
+
+        // only a hoverable card reacts to the pointer
+        &.hoverable {
+            @include cyber-hover;
+        }
+
+        &.soft,
+        &.faded {
+            --cyber-line: color-mix(
+                in oklch,
+                var(--cyber-glow) 40%,
+                transparent
+            );
+        }
+    }
+
+    .menu-popover-content,
+    .tooltip-content,
+    .surface {
+        @include cyber-frame(
+            calc(#{vars.$box-size} * 2),
+            color-mix(in oklch, vars.$theme-secondary 45%, vars.$border-color)
+        );
+    }
+
+    .alert {
+        @include cyber-frame(calc(#{vars.$box-size} * 2.5));
+        @include cyber-colors;
+    }
+
+    // ─── Fields ───────────────────────────────────────────────────────────
+
+    .input,
+    .select,
+    .textarea,
+    .input-group {
+        @include cyber-frame(
+            calc(#{vars.$field-size} * 3),
+            color-mix(in oklch, vars.$theme-secondary 40%, vars.$border-color)
+        );
+        @include cyber-colors;
+
+        &.soft {
+            --cyber-line: transparent;
+        }
+    }
+
+    // the group holds the field, so it shows the focus for it
+    .input-group:focus-within {
+        --cyber-line: #{vars.$theme-fg};
+        box-shadow: inset 0 0 0 vars.$outline-width vars.$theme-fg;
+    }
+
+    // ─── Small marks ──────────────────────────────────────────────────────
+
+    .badge {
+        @include cyber-frame(calc(#{vars.$ctrl-size} * 2));
+        @include cyber-colors;
+
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+
+        &.soft {
+            --cyber-line: transparent;
+        }
+
+        :where(
+            &.hoverable,
+            &.link,
+            &.ghost,
+            &.ghost-soft,
+            &.ghost-outline,
+            &.ghost-faded
+        ):hover {
+            @include cyber-hover;
+            @include cyber-glitch-once;
+        }
+    }
+
+    .kbd {
+        @include cyber-frame(calc(#{vars.$ctrl-size} * 1.5));
+    }
+
+    // ─── Glitch utility ───────────────────────────────────────────────────
+    // add `glitch` to anything to make its text glitch all the time
+
+    .glitch {
+        @include cyber-glitch-loop;
+    }
 }

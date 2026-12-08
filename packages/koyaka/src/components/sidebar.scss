@@ -54,14 +54,16 @@
     // collapsible text: fades and collapses instead of snapping
     &-row-content,
     .menu-label,
-    .menu-action > .menu-action-text {
+    .menu-action {
+        text-wrap: nowrap;
+        white-space: nowrap;
         transition:
             opacity var(--sidebar-duration) ease,
             max-width var(--sidebar-duration) ease;
     }
 
     .menu-label,
-    .menu-action > .menu-action-text {
+    .menu-action {
         max-width: 100%;
         overflow: hidden;
     }
@@ -70,15 +72,22 @@
         width: var(--sidebar-icon-width);
 
         .menu-label,
-        .menu-action:not(:is(.menu-popover, .popover) *) .menu-action-text,
         .sidebar-row-content {
             opacity: 0;
             max-width: 0;
             pointer-events: none;
         }
 
-        .menu-action::after {
-            opacity: 0;
+        .menu-action {
+            &::after {
+                opacity: 0;
+            }
+
+            &:not(:is(.menu-popover, .popover) *),
+            &.popover-trigger,
+            &.menu-popover-trigger {
+                overflow: hidden;
+            }
         }
 
         .sidebar-row {
@@ -91,7 +100,7 @@
         &,
         &-row-content,
         .menu-label,
-        .menu-action > .menu-action-text {
+        .menu-action {
             transition: none;
         }
     }

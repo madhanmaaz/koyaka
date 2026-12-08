@@ -1,0 +1,79 @@
+@use "../abstracts/variables" as vars;
+@use "../abstracts/functions" as fn;
+@use "../abstracts/mixins";
+
+.navbar {
+    --navbar-padding: calc(#{vars.$box-size} * 1.5);
+    --navbar-gap: #{fn.space(2)};
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--navbar-gap);
+
+    padding: var(--navbar-padding);
+
+    @include mixins.breakpoint-up("lg") {
+        .sheet {
+            position: relative;
+            display: flex;
+        }
+
+        // the mobile-only parts of the sheet are not needed
+        .sheet .overlay-backdrop,
+        .sheet .overlay-close {
+            display: none;
+        }
+
+        .sheet .overlay-content {
+            width: auto;
+            max-width: 100%;
+            height: auto;
+            overflow: visible; // so a dropdown is not clipped
+            transform: none;
+            background: none;
+            border: none !important;
+            box-shadow: none;
+        }
+
+        // a dropdown opens under its trigger
+        .menu-collapsible {
+            position: relative;
+        }
+
+        .menu-collapsible-content {
+            position: absolute;
+            inset-block-start: 100%;
+            inset-inline-start: 50%;
+            transform: translateX(-50%);
+            z-index: fn.zindex("menu-popover");
+
+            min-width: max(100%, 8rem);
+            margin: 0;
+            margin-block-start: fn.space(1);
+            padding: fn.space(1);
+
+            @include mixins.surface;
+        }
+    }
+
+    @include mixins.breakpoint-down("lg") {
+        .sheet .overlay-content {
+            padding: fn.space(1);
+        }
+
+        .sheet .menu.horizontal {
+            flex-direction: column;
+            align-items: normal;
+
+            .menu-separator {
+                border-top: vars.$border;
+                margin: fn.space(1) 0;
+            }
+        }
+
+        .sheet .menu.horizontal .menu-action {
+            width: 100%;
+        }
+    }
+}

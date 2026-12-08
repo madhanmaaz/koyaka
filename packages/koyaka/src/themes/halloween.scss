@@ -1,11 +1,102 @@
 @use "../abstracts/mixins";
+@use "../abstracts/variables" as vars;
+
+// ─── Halloween looks ──────────────────────────────────────────────────────────
+// Chunky and playful, made of three ideas that need no images:
+//   sticker edge  a hard shadow under solid buttons and keys, pressed on click
+//   stitches      a dashed line sewn inside cards, alerts and menus
+//   wobble        a small tilt when something is hovered, and `wiggle`/`flicker`
+//
+//   --halloween-edge    color of the sticker edge under a solid control
+//   --halloween-stitch  color of the dashed stitches
+
+// ─── Keyframes ────────────────────────────────────────────────────────────────
+
+@keyframes halloween-wobble {
+    0%,
+    100% {
+        rotate: 0deg;
+    }
+    25% {
+        rotate: -2deg;
+    }
+    75% {
+        rotate: 2deg;
+    }
+}
+
+@keyframes halloween-flicker {
+    0%,
+    19%,
+    21%,
+    23%,
+    25%,
+    54%,
+    56%,
+    100% {
+        opacity: 1;
+        text-shadow: 0 0 0.4em
+            color-mix(in oklch, vars.$theme-primary 60%, transparent);
+    }
+    20%,
+    24%,
+    55% {
+        opacity: 0.55;
+        text-shadow: none;
+    }
+}
+
+// ─── Mixins ───────────────────────────────────────────────────────────────────
+
+@mixin halloween-wobble-once {
+    animation: halloween-wobble 0.4s ease 1;
+
+    @include mixins.reduced-motion {
+        animation: none;
+    }
+}
+
+// the stitches take the color of a color class
+@mixin halloween-colors {
+    @each $color in vars.$colors {
+        &.#{$color} {
+            --halloween-edge: color-mix(in oklch, var(--#{$color}) 55%, black);
+            --halloween-stitch: color-mix(
+                in oklch,
+                var(--#{$color}) 55%,
+                transparent
+            );
+        }
+    }
+}
+
+// a dashed line sewn inside the edge. An outline is used so that no
+// pseudo-element is taken, and it is given back to the focus ring on focus
+@mixin halloween-stitches($inset) {
+    --halloween-stitch: color-mix(
+        in oklch,
+        #{vars.$theme-primary} 45%,
+        transparent
+    );
+
+    outline: 2px dashed var(--halloween-stitch);
+    outline-offset: calc(#{$inset} * -1);
+
+    &:focus-visible,
+    &.focused {
+        outline: vars.$outline;
+        outline-offset: 2px;
+    }
+}
+
+// ─── Theme ────────────────────────────────────────────────────────────────────
 
 [data-theme="halloween"] {
     color-scheme: dark;
 
     // chunky and playful
     --box-size: 0.65rem;
-    --field-size: 0.32rem;
+    --field-size: 0.3rem;
     --control-size: 0.32rem;
 
     --box-radius: 1rem;
@@ -65,4 +156,138 @@
     // orange-tinted edges and focus ring
     --border-color: color-mix(in oklch, var(--primary) 25%, transparent);
     --outline: var(--outline-width) solid var(--primary);
+
+    ::selection {
+        background: color-mix(in oklch, vars.$theme-primary 45%, transparent);
+    }
+
+    // ─── Button ───────────────────────────────────────────────────────────
+    // a solid button sits on a hard edge, like a sticker, and is pressed down
+
+    .button {
+        --halloween-edge: color-mix(in oklch, #{vars.$theme-bg-100} 60%, black);
+
+        box-shadow: 0 0.2rem 0 var(--halloween-edge);
+        transition:
+            transform 120ms ease,
+            box-shadow 120ms ease;
+
+        @include halloween-colors;
+
+        // only a solid button has an edge
+        &:is(
+            .soft,
+            .outline,
+            .faded,
+            .ghost,
+            .ghost-soft,
+            .ghost-outline,
+            .ghost-faded,
+            .link
+        ) {
+            --halloween-edge: transparent;
+        }
+
+        &:hover,
+        &.hovered {
+            @include halloween-wobble-once;
+        }
+
+        &:active,
+        &.active {
+            transform: translateY(0.15rem);
+            box-shadow: 0 0.05rem 0 var(--halloween-edge);
+        }
+
+        @include mixins.reduced-motion {
+            transition: none;
+        }
+    }
+
+    // ─── Surfaces ─────────────────────────────────────────────────────────
+
+    .card {
+        @include halloween-stitches(calc(#{vars.$box-size} * 0.75));
+        @include halloween-colors;
+
+        transition:
+            translate 150ms ease,
+            rotate 150ms ease;
+
+        &.hoverable:hover,
+        &.hoverable.hovered {
+            translate: 0 -0.2rem;
+            rotate: -0.6deg;
+        }
+
+        @include mixins.reduced-motion {
+            transition: none;
+        }
+    }
+
+    .alert {
+        @include halloween-stitches(calc(#{vars.$box-size} * 0.5));
+        @include halloween-colors;
+    }
+
+    // floating layers sit on a hard offset shadow
+    .menu.surface,
+    .menu-popover-content,
+    .tooltip-content {
+        box-shadow: 0.2rem 0.2rem 0
+            color-mix(in oklch, vars.$theme-primary 35%, vars.$theme-bg-100);
+    }
+
+    // ─── Fields ───────────────────────────────────────────────────────────
+
+    .input,
+    .select,
+    .textarea,
+    .input-group {
+        border-width: 2px;
+
+        &:focus-visible {
+            box-shadow: 0 0 0 0.2rem
+                color-mix(in oklch, vars.$theme-primary 25%, transparent);
+        }
+    }
+
+    .input-group:focus-within {
+        box-shadow: 0 0 0 0.2rem
+            color-mix(in oklch, vars.$theme-primary 25%, transparent);
+    }
+
+    // ─── Small marks ──────────────────────────────────────────────────────
+
+    .badge {
+        border-radius: 999px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    // a key stands on its edge like a keycap
+    .kbd {
+        box-shadow: 0 0.15rem 0
+            color-mix(in oklch, vars.$theme-bg-100 60%, black);
+    }
+
+    // ─── Utilities ────────────────────────────────────────────────────────
+    // add `wiggle` to make anything wobble, `flicker` to make text flicker
+
+    .wiggle {
+        animation: halloween-wobble 0.6s ease infinite;
+
+        @include mixins.reduced-motion {
+            animation: none;
+        }
+    }
+
+    .flicker {
+        animation: halloween-flicker 3s linear infinite;
+
+        @include mixins.reduced-motion {
+            animation: none;
+        }
+    }
 }

@@ -26,6 +26,7 @@
         --button-bg: #{vars.$theme-bg-300};
         --button-fg: #{vars.$theme-fg};
         --button-border-color: #{vars.$border-color};
+        width: 100%;
     }
 
     .button:hover,
