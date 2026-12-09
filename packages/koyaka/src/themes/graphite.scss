@@ -3,15 +3,6 @@
 [data-theme="graphite"] {
     color-scheme: dark;
 
-    // tight and precise
-    --box-size: 0.45rem;
-    --field-size: 0.22rem;
-    --control-size: 0.22rem;
-
-    --box-radius: 0.375rem;
-    --field-radius: 0.25rem;
-    --control-radius: 0.125rem;
-
     @include mixins.create-theme(
         (
             bg: (

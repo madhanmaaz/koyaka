@@ -109,11 +109,20 @@ $switch-sizes: (
 
     // checked
     input:checked + &-control {
-        background-color: var(--switch-color, #{vars.$theme-fg});
-        border-color: var(--switch-color, #{vars.$theme-fg});
+        background-color: var(
+            --label-color,
+            var(--switch-color, #{vars.$theme-fg})
+        );
+        border-color: var(
+            --label-color,
+            var(--switch-color, #{vars.$theme-fg})
+        );
 
         &::before {
-            background-color: var(--switch-color-fg, #{vars.$theme-bg-100});
+            background-color: var(
+                --label-color-fg,
+                var(--switch-color-fg, #{vars.$theme-bg-100})
+            );
             transform: translateY(-50%)
                 translateX(calc(var(--switch-travel) * var(--switch-dir)));
         }

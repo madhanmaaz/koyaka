@@ -1,0 +1,232 @@
+@use "../../abstracts/variables" as vars;
+@use "../../abstracts/mixins";
+
+%cyber-frame {
+    --cyber-line-width: calc(#{vars.$border-width} * 2);
+    --cyber-cut-tr: var(--cyber-cut);
+    --cyber-cut-bl: var(--cyber-cut);
+    --cyber-glow: #{vars.$theme-secondary};
+    --cyber-sweep: 0%;
+
+    clip-path: polygon(
+        0 0,
+        calc(100% - var(--cyber-cut-tr)) 0,
+        100% var(--cyber-cut-tr),
+        100% 100%,
+        var(--cyber-cut-bl) 100%,
+        0 calc(100% - var(--cyber-cut-bl))
+    );
+
+    background-image:
+        linear-gradient(
+            to top right,
+            transparent calc(50% - var(--cyber-line-width)),
+            var(--cyber-line) calc(50% - var(--cyber-line-width)),
+            var(--cyber-line) 50%,
+            transparent 50%
+        ),
+        linear-gradient(
+            to bottom left,
+            transparent calc(50% - var(--cyber-line-width)),
+            var(--cyber-line) calc(50% - var(--cyber-line-width)),
+            var(--cyber-line) 50%,
+            transparent 50%
+        ),
+        linear-gradient(
+            color-mix(in oklch, var(--cyber-glow) 22%, transparent),
+            color-mix(in oklch, var(--cyber-glow) 22%, transparent)
+        );
+
+    background-size:
+        var(--cyber-cut-tr) var(--cyber-cut-tr),
+        var(--cyber-cut-bl) var(--cyber-cut-bl),
+        var(--cyber-sweep) 100%;
+    background-position:
+        top right,
+        bottom left,
+        left;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+
+    transition:
+        background-size 250ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease,
+        transform 100ms ease;
+
+    // clip-path also cuts off an outline, so the focus ring is drawn inside
+    &:focus-visible,
+    &.focused {
+        outline: none;
+        --cyber-line: vars.$theme-fg;
+        box-shadow: inset 0 0 0 vars.$outline-width vars.$theme-fg;
+    }
+
+    @media (forced-colors: active) {
+        clip-path: none;
+        background-image: none;
+        border-color: CanvasText;
+    }
+}
+
+%cyber-hover {
+    &:hover,
+    &.hovered {
+        --cyber-sweep: 100%;
+
+        box-shadow: inset 0 0 1rem
+            color-mix(in oklch, var(--cyber-glow) 28%, transparent);
+    }
+}
+
+%cyber-glitch-once {
+    animation: cyber-glitch 0.5s steps(2, end) 1;
+
+    @include mixins.reduced-motion {
+        animation: none;
+    }
+}
+
+%cyber-glitch-loop {
+    animation: cyber-glitch 0.4s steps(2, end) infinite;
+
+    @include mixins.reduced-motion {
+        animation: none;
+    }
+}
+
+@keyframes cyber-glitch {
+    0% {
+        translate: 0 0;
+        text-shadow:
+            1px 0 0 var(--primary),
+            -1px 0 0 var(--secondary);
+    }
+    25% {
+        translate: -1px 0;
+        text-shadow:
+            -2px 0 0 var(--primary),
+            2px 0 0 var(--secondary);
+    }
+    50% {
+        translate: 1px 0;
+        text-shadow:
+            2px 0 0 var(--success),
+            -2px 0 0 var(--error);
+    }
+    75%,
+    100% {
+        translate: 0 0;
+        text-shadow:
+            1px 0 0 var(--primary),
+            -1px 0 0 var(--secondary);
+    }
+}
+
+[data-theme-style="cyberpunk"] {
+    --box-size: 0.5rem;
+    --field-size: 0.24rem;
+    --control-size: 0.22rem;
+
+    --box-radius: 0rem;
+    --field-radius: 0rem;
+    --control-radius: 0rem;
+
+    .alert {
+        --cyber-cut: calc(var(--alert-padding-y) * 1.2);
+        --cyber-line: var(--alert-border-color);
+        @extend %cyber-frame;
+    }
+
+    .badge {
+        --cyber-cut: calc(var(--badge-padding-y) * 2);
+        --cyber-line: var(--badge-border-color);
+        @extend %cyber-frame;
+    }
+
+    .button {
+        --cyber-cut: calc(var(--button-padding-y) * 1.2);
+        --cyber-line: var(--button-border-color);
+        @extend %cyber-frame;
+        @extend %cyber-hover;
+
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+
+        &:hover,
+        &.hovered {
+            text-shadow: 0 0 0.6em
+                color-mix(in oklch, currentColor 45%, transparent);
+        }
+
+        // glitch once when it is hovered or focused
+        &:hover,
+        &.hovered,
+        &:focus-visible,
+        &.focused {
+            @extend %cyber-glitch-once;
+        }
+
+        &:active,
+        &.active {
+            transform: translateY(1px);
+        }
+
+        &.link {
+            clip-path: none;
+            background-image: none;
+            text-transform: none;
+        }
+    }
+
+    // group
+    .group:not(.vertical) > .group-item {
+        &:not(:last-child) {
+            --cyber-cut-tr: 0px;
+        }
+        &:not(:first-child) {
+            --cyber-cut-bl: 0px;
+        }
+    }
+
+    .group.vertical > .group-item {
+        &:not(:last-child) {
+            --cyber-cut-bl: 0px;
+        }
+        &:not(:first-child) {
+            --cyber-cut-tr: 0px;
+        }
+    }
+
+    // card
+    .card {
+        --cyber-cut: calc(var(--card-padding) * 1.5);
+        --cyber-line: var(--card-border-color);
+        @extend %cyber-frame;
+
+        &.hoverable {
+            @extend %cyber-hover;
+        }
+    }
+
+    .input,
+    .select,
+    .textarea,
+    .input-group {
+        --cyber-cut: calc(var(--input-padding-y) * 1.2);
+        --cyber-line: var(--input-border-color);
+        @extend %cyber-frame;
+
+        .input-group:focus-within {
+            --cyber-line: var(--fg);
+            box-shadow: inset 0 0 0 vars.$outline-width vars.$theme-fg;
+        }
+    }
+
+    .kbd {
+        --cyber-cut: calc(var(--kbd-size) * 0.2);
+        --cyber-line: var(--border-color);
+        @extend %cyber-frame;
+    }
+}

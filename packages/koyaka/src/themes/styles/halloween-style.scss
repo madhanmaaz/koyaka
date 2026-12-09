@@ -1,0 +1,141 @@
+@use "../../abstracts/variables" as vars;
+@use "../../abstracts/mixins";
+
+@keyframes halloween-wobble {
+    0%,
+    100% {
+        rotate: 0deg;
+    }
+    25% {
+        rotate: -2deg;
+    }
+    75% {
+        rotate: 2deg;
+    }
+}
+
+@keyframes halloween-flicker {
+    0%,
+    19%,
+    21%,
+    23%,
+    25%,
+    54%,
+    56%,
+    100% {
+        opacity: 1;
+        text-shadow: 0 0 0.4em
+            color-mix(in oklch, vars.$theme-primary 60%, transparent);
+    }
+    20%,
+    24%,
+    55% {
+        opacity: 0.55;
+        text-shadow: none;
+    }
+}
+
+%halloween-wobble-once {
+    animation: halloween-wobble 0.4s ease 1;
+
+    @include mixins.reduced-motion {
+        animation: none;
+    }
+}
+
+%halloween-stitches {
+    --halloween-stitch: color-mix(
+        in oklch,
+        var(--halloween-stitch-color) 45%,
+        transparent
+    );
+
+    outline: 2px dashed var(--halloween-stitch);
+    outline-offset: calc(var(--halloween-inset) * -1);
+
+    &:focus-visible,
+    &.focused {
+        outline: vars.$outline;
+        outline-offset: 2px;
+    }
+}
+
+[data-theme-style="halloween"] {
+    --box-size: 0.65rem;
+    --field-size: 0.3rem;
+    --control-size: 0.32rem;
+
+    --box-radius: 1rem;
+    --field-radius: 0.5rem;
+    --control-radius: 0.375rem;
+
+    .alert {
+        --halloween-stitch-color: var(--alert-color, var(--primary));
+        --halloween-inset: calc(var(--alert-padding-y) * 0.5);
+        @extend %halloween-stitches;
+    }
+
+    .button {
+        --halloween-edge: color-mix(in oklch, #{vars.$theme-bg-100} 60%, black);
+
+        box-shadow: 0 0.2rem 0 var(--halloween-edge);
+        transition:
+            transform 120ms ease,
+            box-shadow 120ms ease;
+
+        // only a solid button has an edge
+        &:is(
+            .soft,
+            .outline,
+            .faded,
+            .ghost,
+            .ghost-soft,
+            .ghost-outline,
+            .ghost-faded,
+            .link
+        ) {
+            --halloween-edge: transparent;
+        }
+
+        &:hover,
+        &.hovered {
+            @extend %halloween-wobble-once;
+        }
+
+        &:active,
+        &.active {
+            transform: translateY(0.15rem);
+            box-shadow: 0 0.05rem 0 var(--halloween-edge);
+        }
+
+        @include mixins.reduced-motion {
+            transition: none;
+        }
+    }
+
+    .card {
+        --halloween-stitch-color: var(--card-color, var(--primary));
+        --halloween-inset: calc(var(--card-padding) * 0.4);
+        @extend %halloween-stitches;
+
+        transition:
+            translate 150ms ease,
+            rotate 150ms ease;
+
+        &.hoverable:hover,
+        &.hoverable.hovered {
+            translate: 0 -0.2rem;
+            rotate: -0.6deg;
+        }
+
+        @include mixins.reduced-motion {
+            transition: none;
+        }
+    }
+
+    .badge {
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+}

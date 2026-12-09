@@ -1,0 +1,12 @@
+@use "../../abstracts/mixins";
+@use "../../abstracts/variables" as vars;
+
+[data-theme-style="sharp"] {
+    --box-size: 0.5rem;
+    --field-size: 0.25rem;
+    --control-size: 0.22rem;
+
+    --box-radius: 0rem;
+    --field-radius: 0rem;
+    --control-radius: 0rem;
+}

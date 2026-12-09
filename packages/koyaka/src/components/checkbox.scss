@@ -87,7 +87,10 @@ $checkbox-sizes: (
             content: "";
             width: 100%;
             height: 100%;
-            background-color: var(--checkbox-color-fg, #{vars.$theme-bg-100});
+            background-color: var(
+                --label-color-fg,
+                var(--checkbox-color-fg, #{vars.$theme-bg-100})
+            );
             clip-path: polygon(
                 20% 100%,
                 20% 80%,
@@ -115,8 +118,14 @@ $checkbox-sizes: (
 
     // checked
     input:checked + &-control {
-        background-color: var(--checkbox-color, #{vars.$theme-fg});
-        border-color: var(--checkbox-color, #{vars.$theme-fg});
+        background-color: var(
+            --label-color,
+            var(--checkbox-color, #{vars.$theme-fg}),
+        );
+        border-color: var(
+            --label-color,
+            var(--checkbox-color, #{vars.$theme-fg}),
+        );
 
         &::before {
             transform: scale(1) rotate(45deg);
@@ -125,8 +134,14 @@ $checkbox-sizes: (
 
     // indeterminate
     input:indeterminate + &-control {
-        background-color: var(--checkbox-color, #{vars.$theme-fg});
-        border-color: var(--checkbox-color, #{vars.$theme-fg});
+        background-color: var(
+            --label-color,
+            var(--checkbox-color, #{vars.$theme-fg}),
+        );
+        border-color: var(
+            --label-color,
+            var(--checkbox-color, #{vars.$theme-fg}),
+        );
 
         &::before {
             clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%);

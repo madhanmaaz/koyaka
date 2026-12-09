@@ -14,6 +14,7 @@ $radio-sizes: (
     --radio_size: #{fn.require($radio-sizes, "md")};
 
     --radio-size: calc(#{vars.$ctrl-size} * var(--radio_size));
+    --radio-radius: 50%;
 
     display: inline-flex;
     align-items: center;
@@ -38,7 +39,7 @@ $radio-sizes: (
     &-control {
         width: var(--radio-size);
         height: var(--radio-size);
-        border-radius: 50%;
+        border-radius: var(--radio-radius);
 
         background-color: vars.$theme-bg-300;
         border: vars.$border;
@@ -53,8 +54,11 @@ $radio-sizes: (
             width: 55%;
             height: 55%;
             transform: scale(0);
-            border-radius: 50%;
-            background-color: var(--radio-color-fg, #{vars.$theme-bg-100});
+            border-radius: var(--radio-radius);
+            background-color: var(
+                --label-color-fg,
+                var(--radio-color-fg, #{vars.$theme-bg-100})
+            );
             transition: transform 0.1s ease-in-out;
         }
     }
@@ -72,8 +76,11 @@ $radio-sizes: (
 
     // checked
     input:checked + &-control {
-        background-color: var(--radio-color, #{vars.$theme-fg});
-        border-color: var(--radio-color, #{vars.$theme-fg});
+        background-color: var(
+            --label-color,
+            var(--radio-color, #{vars.$theme-fg})
+        );
+        border-color: var(--label-color, var(--radio-color, #{vars.$theme-fg}));
 
         &::before {
             transform: scale(1);
