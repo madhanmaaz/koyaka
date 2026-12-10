@@ -1,0 +1,52 @@
+@use "../abstracts/mixins";
+
+[data-theme="obsidian"] {
+    color-scheme: dark;
+
+    @include mixins.create-theme(
+        (
+            bg: (
+                oklch(0.13 0.004 285),
+                oklch(0.17 0.005 285),
+                oklch(0.215 0.006 285),
+                oklch(0.265 0.007 285),
+            ),
+            fg: (
+                oklch(0.96 0.004 285),
+                oklch(0.69 0.008 285),
+            ),
+            primary: (
+                oklch(0.96 0.004 285),
+                oklch(0.16 0.004 285),
+            ),
+            secondary: (
+                oklch(0.9 0.17 125),
+                oklch(0.2 0.06 125),
+            ),
+            accent: (
+                oklch(0.8 0.115 195),
+                oklch(0.2 0.04 195),
+            ),
+            neutral: (
+                oklch(0.36 0.006 285),
+                oklch(0.94 0.004 285),
+            ),
+            info: (
+                oklch(0.75 0.12 235),
+                oklch(0.2 0.04 235),
+            ),
+            success: (
+                oklch(0.77 0.15 155),
+                oklch(0.2 0.045 155),
+            ),
+            warning: (
+                oklch(0.83 0.15 85),
+                oklch(0.22 0.05 85),
+            ),
+            error: (
+                oklch(0.68 0.18 25),
+                oklch(0.18 0.05 25),
+            ),
+        )
+    );
+}

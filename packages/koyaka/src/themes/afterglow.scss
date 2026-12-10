@@ -1,0 +1,56 @@
+@use "../abstracts/mixins";
+
+[data-theme="afterglow"] {
+    color-scheme: dark;
+
+    @include mixins.create-theme(
+        (
+            // slate-blue surfaces, darkest first
+            bg: (
+                oklch(0.18 0.019 237.69),
+                oklch(0.2 0.019 237.69),
+                oklch(0.22 0.019 237.69),
+                oklch(0.26 0.019 237.69),
+            ),
+            fg: (
+                oklch(0.77383 0.043 245.096),
+                oklch(0.66 0.025 240),
+            ),
+            // warm orange
+            primary: (
+                oklch(0.74703 0.158 39.947),
+                oklch(0.1494 0.031 39.947),
+            ),
+            // rose
+            secondary: (
+                oklch(0.72537 0.177 2.72),
+                oklch(0.14507 0.035 2.72),
+            ),
+            // violet
+            accent: (
+                oklch(0.71294 0.166 299.844),
+                oklch(0.14258 0.033 299.844),
+            ),
+            neutral: (
+                oklch(0.26 0.019 237.69),
+                oklch(0.7 0.019 237.69),
+            ),
+            info: (
+                oklch(0.85559 0.085 206.015),
+                oklch(0.17111 0.017 206.015),
+            ),
+            success: (
+                oklch(0.8556 0.085 144.778),
+                oklch(0.17112 0.017 144.778),
+            ),
+            warning: (
+                oklch(0.85569 0.084 74.427),
+                oklch(0.17113 0.016 74.427),
+            ),
+            error: (
+                oklch(0.85511 0.078 16.886),
+                oklch(0.17102 0.015 16.886),
+            ),
+        )
+    );
+}

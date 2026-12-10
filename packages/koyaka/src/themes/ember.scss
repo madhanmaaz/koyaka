@@ -1,0 +1,52 @@
+@use "../abstracts/mixins";
+
+[data-theme="ember"] {
+    color-scheme: dark;
+
+    @include mixins.create-theme(
+        (
+            bg: (
+                oklch(0.15 0.018 258),
+                oklch(0.185 0.022 258),
+                oklch(0.22 0.026 258),
+                oklch(0.265 0.03 258),
+            ),
+            fg: (
+                oklch(0.84 0.012 85),
+                oklch(0.66 0.03 258),
+            ),
+            primary: (
+                oklch(0.8 0.15 78),
+                oklch(0.15 0.018 258),
+            ),
+            secondary: (
+                oklch(0.78 0.12 222),
+                oklch(0.15 0.018 258),
+            ),
+            accent: (
+                oklch(0.76 0.15 340),
+                oklch(0.15 0.018 258),
+            ),
+            neutral: (
+                oklch(0.38 0.035 258),
+                oklch(0.84 0.012 85),
+            ),
+            info: (
+                oklch(0.74 0.12 255),
+                oklch(0.15 0.018 258),
+            ),
+            success: (
+                oklch(0.82 0.16 150),
+                oklch(0.15 0.018 258),
+            ),
+            warning: (
+                oklch(0.76 0.16 52),
+                oklch(0.15 0.018 258),
+            ),
+            error: (
+                oklch(0.7 0.17 15),
+                oklch(0.15 0.018 258),
+            ),
+        )
+    );
+}

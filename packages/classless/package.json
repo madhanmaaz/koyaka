@@ -1,0 +1,38 @@
+{
+    "name": "koyaka-classless",
+    "version": "0.1.0",
+    "description": "Classless CSS for plain HTML. Write normal elements and they look good, with Koyaka colors, radius and sizes.",
+    "license": "MIT",
+    "funding": "https://github.com/madhanmaaz/koyaka?sponsor=1",
+    "author": {
+        "name": "madhanmaaz",
+        "url": "https://madhanmaaz.netlify.app"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/madhanmaaz/koyaka.git",
+        "directory": "packages/classless"
+    },
+    "bugs": {
+        "url": "https://github.com/madhanmaaz/koyaka/issues"
+    },
+    "homepage": "https://github.com/madhanmaaz/koyaka/tree/main/packages/classless#readme",
+    "style": "dist/classless.css",
+    "browser": "dist/classless.css",
+    "jsdelivr": "dist/classless.css",
+    "unpkg": "dist/classless.css",
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE"
+    ],
+    "keywords": [
+        "koyaka",
+        "koyakaUI",
+        "koyakaCss",
+        "classless",
+        "css",
+        "classless-css",
+        "semantic-html"
+    ]
+}

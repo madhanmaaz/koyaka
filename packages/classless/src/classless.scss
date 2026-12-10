@@ -1,0 +1,1083 @@
+@use "../../koyaka/src/abstracts/variables" as vars;
+@use "../../koyaka/src/abstracts/functions" as fn;
+
+:root {
+    @each $name, $value in vars.$tokens {
+        --#{$name}: #{$value};
+    }
+
+    color-scheme: dark;
+    --bg-100: oklch(0.1591 0 0);
+    --bg-200: oklch(0.1931 0.008 285.6);
+    --bg-300: oklch(0.2301 0.0154 285.1);
+    --bg-400: oklch(0.2703 0.024 284.7);
+    --fg: oklch(0.7666 0.0537 275.5);
+    --fg-alt: oklch(0.5934 0.0444 278.8);
+
+    --primary: oklch(0.6747 0.1774 299);
+    --primary-fg: oklch(0.2463 0.0564 297.5);
+    --secondary: oklch(0.6398 0.1457 270);
+    --secondary-fg: oklch(0.2672 0.0539 269.1);
+    --accent: oklch(0.75 0.12 185);
+    --accent-fg: oklch(0.2 0.04 185);
+    --neutral: oklch(0.55 0.03 280);
+    --neutral-fg: oklch(0.95 0.01 280);
+    --info: oklch(0.74 0.12 240);
+    --info-fg: oklch(0.2 0.04 240);
+    --success: oklch(0.75 0.16 150);
+    --success-fg: oklch(0.2 0.05 150);
+    --warning: oklch(0.82 0.15 85);
+    --warning-fg: oklch(0.22 0.04 85);
+    --error: oklch(0.68 0.19 22);
+    --error-fg: oklch(0.2 0.06 22);
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        color-scheme: light;
+        --bg-100: oklch(0.985 0.013 294);
+        --bg-200: oklch(0.96 0.013 294);
+        --bg-300: oklch(0.925 0.013 294);
+        --bg-400: oklch(0.87 0.013 294);
+        --fg: oklch(0.22 0.006 294);
+        --fg-alt: oklch(0.48 0.016 294);
+
+        --primary: oklch(0.55 0.19 299);
+        --primary-fg: oklch(0.97 0.01 299);
+        --secondary: oklch(0.52 0.16 270);
+        --secondary-fg: oklch(0.97 0.01 270);
+    }
+}
+
+// the color words: they set the color that buttons, badges and alerts use
+@each $color in vars.$colors {
+    .#{$color} {
+        --tone: var(--#{$color});
+        --tone-fg: var(--#{$color}-fg);
+    }
+}
+
+// ─── Base ─────────────────────────────────────────────────────────────────────
+
+:where(*, ::before, ::after) {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+* {
+    scrollbar-color: fn.alpha(vars.$theme-fg, 30%) transparent;
+    scrollbar-width: thin;
+}
+
+html {
+    font-family: vars.$font-family;
+    font-size: 16px;
+    line-height: 1.5;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+
+    ::selection {
+        background: color-mix(in oklch, vars.$theme-primary 35%, transparent);
+    }
+}
+
+body {
+    color: var(--fg);
+    background-color: var(--bg-100);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:disabled,
+[disabled] {
+    opacity: 0.5;
+    user-select: none;
+    pointer-events: none;
+}
+
+:focus-visible {
+    outline: vars.$outline;
+    outline-offset: vars.$outline-width;
+}
+
+// a page is a centered column: header, main and footer directly in the body
+:where(body > header, body > main, body > footer) {
+    width: min(100% - 2rem, 65rem);
+    margin-inline: auto;
+}
+
+:where(body > header, body > footer) {
+    padding-block: fn.space(4);
+}
+
+:where(body > main) {
+    padding-block: fn.space(6);
+}
+
+:where(section) {
+    margin-block: fn.space(8);
+}
+
+// ─── Typography ───────────────────────────────────────────────────────────────
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--fg);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: 2.25rem;
+}
+h2 {
+    font-size: 1.875rem;
+}
+h3 {
+    font-size: 1.5rem;
+}
+h4 {
+    font-size: 1.25rem;
+}
+h5 {
+    font-size: 1.125rem;
+}
+h6 {
+    font-size: 1rem;
+}
+
+:where(h1, h2, h3, h4, h5, h6):not(:first-child) {
+    margin-block-start: 1.75em;
+}
+
+:where(h1, h2, h3, h4, h5, h6) + :where(p, ul, ol) {
+    margin-block-start: fn.space(2);
+}
+
+// spacing between blocks: the space is below, so the last one adds none
+:where(
+    p,
+    ul,
+    ol,
+    dl,
+    pre,
+    blockquote,
+    table,
+    figure,
+    details,
+    fieldset,
+    article,
+    aside,
+    form,
+    progress,
+    [role="alert"]
+):not(:last-child) {
+    margin-block-end: fn.space(4);
+}
+
+p {
+    text-wrap: pretty;
+}
+
+a {
+    color: var(--primary);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklch, currentColor 40%, transparent);
+    text-underline-offset: 0.2em;
+    transition:
+        color 0.2s ease,
+        text-decoration-color 0.2s ease;
+
+    &:hover {
+        color: color-mix(in oklch, var(--primary) 80%, var(--fg));
+        text-decoration-color: currentColor;
+    }
+}
+
+b,
+strong {
+    font-weight: 700;
+    color: var(--fg);
+}
+
+small {
+    font-size: 0.8125rem;
+    color: var(--fg-alt);
+}
+
+mark {
+    padding: 0.05em 0.25em;
+    color: var(--fg);
+    background-color: color-mix(in oklch, var(--primary) 28%, transparent);
+    border-radius: calc(vars.$ctrl-radius * 2);
+}
+
+abbr[title] {
+    text-decoration: underline dotted;
+    cursor: help;
+}
+
+del {
+    color: var(--fg-alt);
+}
+
+ins {
+    text-decoration-color: var(--success);
+}
+
+sub,
+sup {
+    font-size: 0.75em;
+    line-height: 0;
+}
+
+q::before,
+q::after {
+    color: var(--fg-alt);
+}
+
+cite {
+    color: var(--fg-alt);
+}
+
+code,
+pre,
+kbd,
+samp {
+    font-family: vars.$font-family-mono;
+    font-size: 0.9em;
+}
+
+code,
+samp {
+    padding: 0.15em 0.4em;
+    background-color: vars.$theme-bg-300;
+    border-radius: calc(vars.$ctrl-radius * 2);
+}
+
+pre {
+    padding: calc(vars.$box-size * 3);
+    overflow-x: auto;
+    background-color: vars.$theme-bg-200;
+    border: vars.$border;
+    border-radius: calc(vars.$box-radius * 1.5);
+    line-height: 1.6;
+    tab-size: 4;
+
+    code {
+        padding: 0;
+        font-size: 1em;
+        background: none;
+        border-radius: 0;
+    }
+}
+
+kbd {
+    padding: 0.1em 0.5em;
+    color: var(--fg);
+    background-color: vars.$theme-bg-300;
+    border: vars.$border;
+    border-radius: calc(vars.$ctrl-radius * 2);
+    box-shadow: 0 1px 0 vars.$border-color;
+}
+
+blockquote {
+    padding-inline-start: fn.space(4);
+    color: var(--fg-alt);
+    border-inline-start: 3px solid var(--primary);
+}
+
+hr {
+    width: 100%;
+    margin-block: fn.space(6);
+    border: 0;
+    border-top: vars.$border;
+}
+
+ul,
+ol {
+    padding-inline-start: fn.space(6);
+}
+
+li {
+    margin-block: fn.space(1);
+
+    &::marker {
+        color: var(--fg-alt);
+    }
+}
+
+dt {
+    font-weight: 600;
+    color: var(--fg);
+}
+
+dd {
+    margin-inline-start: 0;
+    margin-block-end: fn.space(2);
+    color: var(--fg-alt);
+}
+
+// ─── Media ────────────────────────────────────────────────────────────────────
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+    display: block;
+}
+
+img,
+video {
+    max-width: 100%;
+    height: auto;
+}
+
+img,
+video,
+iframe {
+    border-radius: vars.$box-radius;
+}
+
+iframe {
+    border: 0;
+}
+
+figure > :is(img, video, svg, canvas) {
+    width: 100%;
+}
+
+figcaption {
+    margin-block-start: fn.space(2);
+    font-size: 0.8125rem;
+    color: var(--fg-alt);
+}
+
+// ─── Layout elements ──────────────────────────────────────────────────────────
+
+// a card: article, aside, and a form inside a section are not touched
+article,
+aside {
+    padding: calc(vars.$box-size * 3);
+    background-color: vars.$theme-bg-200;
+    border: vars.$border;
+    border-radius: calc(vars.$box-radius * 1.5);
+}
+
+// header and footer of a card reach the card's edges
+article > :is(header, footer) {
+    margin-inline: calc(vars.$box-size * -3);
+    padding: calc(vars.$box-size * 2) calc(vars.$box-size * 3);
+}
+
+article > header {
+    margin-block-start: calc(vars.$box-size * -3);
+    margin-block-end: calc(vars.$box-size * 3);
+    border-block-end: vars.$border;
+}
+
+article > footer {
+    margin-block-end: calc(vars.$box-size * -3);
+    margin-block-start: calc(vars.$box-size * 3);
+    border-block-start: vars.$border;
+}
+
+// navigation: a row of links
+nav {
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: fn.space(1);
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        margin: 0;
+    }
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        padding: calc(vars.$ctrl-size * 1.75) calc(vars.$ctrl-size * 3.5);
+        color: var(--fg-alt);
+        text-decoration: none;
+        border-radius: calc(vars.$ctrl-radius * 2.5);
+        line-height: 1;
+
+        &:hover {
+            color: var(--fg);
+            background-color: vars.$theme-bg-300;
+        }
+
+        &[aria-current] {
+            color: var(--fg);
+            background-color: vars.$theme-bg-300;
+        }
+    }
+}
+
+// ─── Forms ────────────────────────────────────────────────────────────────────
+
+label {
+    display: block;
+    margin-block-end: fn.space(1);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--fg);
+}
+
+// a label that holds a checkbox, radio or switch is a row
+label:has(> :is([type="checkbox"], [type="radio"])) {
+    display: flex;
+    align-items: center;
+    gap: fn.space(2);
+    cursor: pointer;
+}
+
+fieldset {
+    min-inline-size: 0;
+    padding: calc(vars.$box-size * 2);
+    border: vars.$border;
+    border-radius: calc(vars.$box-radius * 1.5);
+
+    legend {
+        padding-inline: fn.space(2);
+        font-weight: 500;
+        font-size: 0.875rem;
+
+        display: flex;
+        align-items: center;
+        gap: fn.space(2);
+    }
+}
+
+form > :is(label, input, select, textarea, button, fieldset):not(:last-child) {
+    margin-block-end: fn.space(3);
+}
+
+button,
+input,
+select,
+textarea,
+[role="button"] {
+    font-size: 0.875rem;
+    font-family: inherit;
+    font-weight: 500;
+    line-height: 1;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.2s ease;
+}
+
+// text-like fields
+input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="file"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="image"],
+    [type="hidden"]
+),
+select,
+textarea {
+    display: block;
+    width: 100%;
+    padding: calc(vars.$field-size * 1.75) calc(vars.$field-size * 2.5);
+    color: var(--fg);
+    background-color: vars.$theme-bg-300;
+    border: vars.$border;
+    border-radius: calc(vars.$field-radius * 2.5);
+
+    &:hover:not(:focus-visible) {
+        border-color: color-mix(in oklch, var(--fg) 25%, transparent);
+    }
+
+    &:focus-visible {
+        border-color: var(--primary);
+        outline-offset: 0;
+    }
+
+    &::placeholder {
+        color: var(--fg-alt);
+        opacity: 0.7;
+    }
+
+    &[aria-invalid="true"],
+    &:user-invalid {
+        border-color: var(--error);
+    }
+
+    &[readonly] {
+        background-color: vars.$theme-bg-200;
+    }
+}
+
+textarea {
+    min-height: calc(vars.$field-size * 24);
+    resize: vertical;
+    line-height: 1.5;
+}
+
+select {
+    appearance: none;
+    padding-inline-end: calc(vars.$field-size * 9);
+    cursor: pointer;
+    background-image:
+        linear-gradient(45deg, transparent 50%, currentColor 50%),
+        linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+        calc(100% - 1.2rem) 50%,
+        calc(100% - 0.85rem) 50%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+
+    &[multiple],
+    &[size]:not([size="1"]) {
+        padding-inline-end: calc(vars.$field-size * 2.5);
+        background-image: none;
+    }
+
+    option {
+        color: var(--fg);
+        background-color: vars.$theme-bg-200;
+    }
+}
+
+[type="search"]::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+[type="file"] {
+    width: 100%;
+    color: var(--fg-alt);
+    font-size: 0.875rem;
+
+    &::file-selector-button {
+        margin-inline-end: fn.space(3);
+        padding: calc(vars.$ctrl-size * 1.75) calc(vars.$ctrl-size * 3.5);
+        font: inherit;
+        color: var(--fg);
+        background-color: vars.$theme-bg-400;
+        border: vars.$border;
+        border-radius: calc(vars.$ctrl-radius * 2.5);
+        cursor: pointer;
+    }
+}
+
+[type="color"] {
+    width: calc(vars.$field-size * 10);
+    height: calc(vars.$field-size * 10);
+    padding: 2px;
+    background-color: vars.$theme-bg-300;
+    border: vars.$border;
+    border-radius: calc(vars.$field-radius * 2);
+    cursor: pointer;
+
+    &::-webkit-color-swatch-wrapper {
+        padding: 0;
+    }
+    &::-webkit-color-swatch {
+        border: 0;
+        border-radius: calc(vars.$field-radius * 1.5);
+    }
+    &::-moz-color-swatch {
+        border: 0;
+        border-radius: calc(vars.$field-radius * 1.5);
+    }
+}
+
+// ─── Buttons ──────────────────────────────────────────────────────────────────
+// the color is --tone (set by a color word) or primary
+
+button,
+[type="button"],
+[type="submit"],
+[type="reset"],
+[role="button"] {
+    --_bg: var(--tone, var(--primary));
+    --_fg: var(--tone-fg, var(--primary-fg));
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: fn.space(2);
+
+    padding: calc(vars.$ctrl-size * 1.75) calc(vars.$ctrl-size * 2.5);
+    color: var(--_fg);
+    background-color: var(--_bg);
+    border: vars.$border-width solid transparent;
+    border-radius: calc(vars.$ctrl-radius * 2.5);
+
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    text-decoration: none;
+    touch-action: manipulation;
+    line-height: 1;
+
+    &:hover {
+        color: var(--_fg);
+        background-color: color-mix(in oklch, var(--_bg) 88%, white);
+    }
+
+    &:active {
+        background-color: color-mix(in oklch, var(--_bg) 88%, black);
+    }
+
+    // outline: the color is the line
+    &.outline {
+        color: var(--_bg);
+        background-color: transparent;
+        border-color: var(--_bg);
+
+        &:hover {
+            background-color: color-mix(in oklch, var(--_bg) 12%, transparent);
+        }
+    }
+
+    // soft: a light fill of the color
+    &.soft {
+        color: var(--_bg);
+        background-color: color-mix(in oklch, var(--_bg) 16%, transparent);
+
+        &:hover {
+            background-color: color-mix(in oklch, var(--_bg) 26%, transparent);
+        }
+    }
+
+    // ghost: nothing until hovered
+    &.ghost {
+        color: var(--_bg);
+        background-color: transparent;
+
+        &:hover {
+            background-color: color-mix(in oklch, var(--_bg) 14%, transparent);
+        }
+    }
+}
+
+// a reset button is a quiet one
+[type="reset"]:not([class]) {
+    --_bg: var(--neutral);
+
+    color: var(--fg);
+    background-color: transparent;
+    border-color: vars.$border-color;
+
+    &:hover {
+        background-color: vars.$theme-bg-300;
+    }
+}
+
+// buttons that sit together
+:where(form, p, div) > button + button {
+    margin-inline-start: fn.space(2);
+}
+
+// ─── Checkbox, radio, switch ──────────────────────────────────────────────────
+
+[type="checkbox"],
+[type="radio"] {
+    appearance: none;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-content: center;
+    width: calc(vars.$ctrl-size * 5);
+    height: calc(vars.$ctrl-size * 5);
+    margin: 0;
+    background-color: vars.$theme-bg-300;
+    border: vars.$border;
+    cursor: pointer;
+
+    &::before {
+        content: "";
+        background-color: var(--tone-fg, var(--primary-fg));
+        transform: scale(0);
+        transition: transform 0.15s ease;
+    }
+
+    &:hover:not(:checked, :indeterminate, :disabled) {
+        background-color: vars.$theme-bg-400;
+    }
+
+    &:checked,
+    &:indeterminate {
+        background-color: var(--tone, var(--primary));
+        border-color: var(--tone, var(--primary));
+
+        &::before {
+            transform: scale(1);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &::before {
+            transition: none;
+        }
+    }
+}
+
+[type="checkbox"] {
+    border-radius: calc(vars.$ctrl-radius * 3);
+
+    &::before {
+        width: calc(vars.$ctrl-size * 3.5);
+        height: calc(vars.$ctrl-size * 3.5);
+        clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%);
+    }
+
+    &:indeterminate::before {
+        clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%);
+    }
+}
+
+[type="radio"] {
+    border-radius: 50%;
+
+    &::before {
+        width: calc(vars.$ctrl-size * 2.25);
+        height: calc(vars.$ctrl-size * 2.25);
+        border-radius: 50%;
+    }
+}
+
+// a checkbox with role="switch" is a switch
+[type="checkbox"][role="switch"] {
+    --_thumb: #{calc(vars.$ctrl-size * 3.5)};
+    --_pad: 0.1rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start; // place-content: center from checkbox would center the thumb
+    // inside size is exactly two thumbs, so the thumb travels one thumb
+    width: calc(
+        var(--_thumb) * 2 + var(--_pad) * 2 + #{vars.$border-width} * 2
+    );
+    height: calc(var(--_thumb) + var(--_pad) * 2 + #{vars.$border-width});
+    padding: var(--_pad);
+    border-radius: 999px;
+
+    &::before {
+        width: var(--_thumb);
+        height: var(--_thumb);
+        margin: 0;
+        background-color: var(--fg-alt);
+        border-radius: 50%;
+        clip-path: none;
+        transform: none;
+        transition:
+            transform 0.2s ease,
+            background-color 0.2s ease;
+    }
+
+    &:checked::before {
+        background-color: var(--tone-fg, var(--primary-fg));
+        transform: translateX(var(--_thumb));
+    }
+
+    [dir="rtl"] &:checked::before {
+        transform: translateX(calc(var(--_thumb) * -1));
+    }
+}
+
+// ─── Range, progress, meter ───────────────────────────────────────────────────
+@mixin slider-thumb {
+    width: var(--slider-thumb);
+    height: var(--slider-thumb);
+    border-radius: calc(vars.$ctrl-radius * 3);
+    background-color: var(--slider-color);
+}
+
+[type="range"] {
+    --slider-height: calc(#{vars.$ctrl-size} * 1);
+    --slider-color: var(--tone, #{vars.$theme-primary});
+    --slider-track: #{fn.alpha(vars.$theme-fg, 15%)};
+    --slider-thumb: calc(var(--slider-height) + 0.5rem);
+
+    appearance: none;
+    width: 100%;
+    height: calc(vars.$ctrl-size * 5);
+    overflow: hidden;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+
+    &::-webkit-slider-thumb {
+        @include slider-thumb;
+
+        -webkit-appearance: none;
+        appearance: none;
+        border-image: linear-gradient(
+                90deg,
+                var(--slider-color) 50%,
+                var(--slider-track) 0
+            )
+            0 1 / calc(50% - var(--slider-height) / 2) 100vw / 0
+            calc(100vw + 1px);
+    }
+
+    &::-moz-range-thumb {
+        @include slider-thumb;
+
+        border: 0;
+    }
+
+    &::-moz-range-track {
+        height: var(--slider-height);
+        border-radius: inherit;
+        background-color: var(--slider-track);
+    }
+
+    &::-moz-range-progress {
+        height: var(--slider-height);
+        border-radius: inherit;
+        background-color: var(--slider-color);
+    }
+}
+
+progress,
+meter {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: calc(vars.$ctrl-size * 2);
+    overflow: hidden;
+    background-color: fn.alpha(vars.$theme-fg, 15%);
+    border: 0;
+    border-radius: 999px;
+}
+
+progress {
+    color: var(--tone, var(--primary));
+
+    &::-webkit-progress-bar {
+        background-color: fn.alpha(vars.$theme-fg, 15%);
+    }
+    &::-webkit-progress-value {
+        background-color: var(--tone, var(--primary));
+        border-radius: 999px;
+    }
+    &::-moz-progress-bar {
+        background-color: var(--tone, var(--primary));
+        border-radius: 999px;
+    }
+}
+
+meter {
+    &::-webkit-meter-bar {
+        background-color: fn.alpha(vars.$theme-fg, 15%);
+        border: 0;
+    }
+    &::-webkit-meter-optimum-value {
+        background-color: var(--success);
+    }
+    &::-webkit-meter-suboptimum-value {
+        background-color: var(--warning);
+    }
+    &::-webkit-meter-even-less-good-value {
+        background-color: var(--error);
+    }
+    &::-moz-meter-bar {
+        background-color: var(--success);
+    }
+}
+
+// ─── Tables ───────────────────────────────────────────────────────────────────
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 0.875rem;
+}
+
+caption {
+    padding: fn.space(2);
+    text-align: start;
+    font-weight: 500;
+    color: var(--fg-alt);
+}
+
+th,
+td {
+    padding: calc(vars.$field-size * 2) calc(vars.$field-size * 3);
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: vars.$border;
+}
+
+th {
+    font-weight: 600;
+    color: var(--fg);
+    white-space: nowrap;
+}
+
+thead th {
+    background-color: vars.$theme-bg-200;
+    border-block-end-width: calc(vars.$border-width * 2);
+}
+
+tbody tr:hover {
+    background-color: color-mix(in oklch, var(--fg) 5%, transparent);
+}
+
+tbody tr:last-child :is(th, td) {
+    border-block-end: 0;
+}
+
+// ─── Details, dialog, alerts ──────────────────────────────────────────────────
+
+details {
+    border: vars.$border;
+    border-radius: calc(vars.$box-radius * 1.5);
+    background-color: vars.$theme-bg-200;
+
+    > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: fn.space(2);
+        padding: calc(vars.$box-size * 2);
+        font-weight: 600;
+        color: var(--fg);
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        // a chevron, drawn from two borders
+        &::after {
+            content: "";
+            flex-shrink: 0;
+            width: 0.5rem;
+            height: 0.5rem;
+            margin-inline-end: 0.15rem;
+            border-inline-end: 2px solid var(--fg-alt);
+            border-block-end: 2px solid var(--fg-alt);
+            transform: rotate(45deg);
+            transition: transform 0.2s ease;
+        }
+
+        &:hover {
+            background-color: color-mix(in oklch, var(--fg) 5%, transparent);
+            border-radius: calc(vars.$box-radius * 1.5);
+        }
+    }
+
+    &[open] > summary {
+        border-block-end: vars.$border;
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+
+        &::after {
+            transform: rotate(-135deg);
+        }
+    }
+
+    > :not(summary) {
+        margin: 0;
+        padding: calc(vars.$box-size * 2);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        > summary::after {
+            transition: none;
+        }
+    }
+}
+
+dialog {
+    max-width: min(100% - 2rem, 32rem);
+    padding: calc(vars.$box-size * 4);
+    color: var(--fg);
+    background-color: vars.$theme-bg-200;
+    border: vars.$border;
+    border-radius: calc(vars.$box-radius * 2);
+    box-shadow: 0 1.5rem 4rem -1rem color-mix(in oklch, black 60%, transparent);
+
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    &::backdrop {
+        background: color-mix(in oklch, black 55%, transparent);
+        backdrop-filter: blur(2px);
+    }
+}
+
+// an alert: any element with role="alert", in a color if you give it one
+[role="alert"] {
+    --_tone: var(--tone, var(--info));
+
+    padding: calc(vars.$box-size * 2) calc(vars.$box-size * 3);
+    color: var(--fg);
+    background-color: color-mix(in oklch, var(--_tone) 14%, transparent);
+    border: vars.$border-width solid
+        color-mix(in oklch, var(--_tone) 45%, transparent);
+    border-radius: calc(vars.$box-radius * 1.5);
+}
+
+// a badge: a small label from mark with a color, or an element with role="status"
+[role="status"] {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1em 0.6em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--tone-fg, var(--fg));
+    background-color: var(--tone, vars.$theme-bg-400);
+    border-radius: 999px;
+}
+
+// ─── Motion and contrast ──────────────────────────────────────────────────────
+
+@media (prefers-reduced-motion: reduce) {
+    a,
+    button,
+    input,
+    select,
+    textarea {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    button,
+    [type="button"],
+    [type="submit"],
+    [type="reset"] {
+        border-color: ButtonText;
+    }
+}
