@@ -1,0 +1,76 @@
+@use "../abstracts/variables" as vars;
+
+.chart {
+    --chart-stroke-width: 2px;
+    --chart-area-opacity: 0.15;
+}
+
+.chart-line {
+    fill: none;
+    stroke: var(--chart-fill, var(--chart-color));
+    stroke-width: var(--chart-stroke-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chart-area {
+    fill: var(--chart-fill, var(--chart-color));
+    fill-opacity: var(--chart-area-opacity);
+    stroke: none;
+}
+
+.chart-point {
+    fill: vars.$theme-bg-300;
+    stroke: var(--chart-fill, var(--chart-color));
+    stroke-width: var(--chart-stroke-width);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.15s ease;
+
+    &.active {
+        transform: scale(1.35);
+        fill: var(--chart-fill, var(--chart-color));
+    }
+}
+
+// many values: dots only show for the hovered category
+.chart-svg.no-points .chart-point:not(.active) {
+    opacity: 0;
+}
+
+// ─── Animation ────────────────────────────────────────────────────────────────
+
+.chart-svg.animate {
+    .chart-line {
+        stroke-dasharray: 1;
+        animation: chart-draw var(--chart-duration) var(--chart-ease) both;
+    }
+
+    .chart-area {
+        animation: chart-fade var(--chart-duration) var(--chart-ease) both;
+    }
+
+    .chart-point {
+        animation: chart-fade 0.3s ease both;
+    }
+}
+
+@keyframes chart-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chart-svg.animate {
+        .chart-line,
+        .chart-area,
+        .chart-point {
+            animation: none;
+        }
+    }
+}

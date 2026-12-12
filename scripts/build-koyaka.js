@@ -21,6 +21,7 @@ const buildEntries = [
     ...globDir("base"),
     ...globDir("components"),
     ...globDir("shared"),
+    ...globDir("charts"),
     ...globDir("themes"),
     ...globDir("themes/styles"),
     ...globDir("utilities"),

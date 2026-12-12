@@ -14,18 +14,24 @@ const {
 } = require("../helpers/pm.js");
 const { logger } = require("../helpers/logger.js");
 const { ask } = require("../helpers/prompt.js");
+const { REGISTRY_GROUPS } = require("../constants.js");
 
 const normalize = (text) => text.replace(/\r\n/g, "\n");
+
+const allNames = (index) =>
+    REGISTRY_GROUPS.flatMap((group) => Object.keys(index[group] ?? {}));
 
 async function pickComponents(index) {
     const { selected } = await ask({
         type: "multiselect",
         name: "selected",
         message: "Which components?",
-        choices: Object.keys(index.components ?? {}).map((name) => ({
-            title: name,
-            value: name,
-        })),
+        choices: REGISTRY_GROUPS.flatMap((group) =>
+            Object.keys(index[group] ?? {}).map((name) => ({
+                title: group === "components" ? name : `${name}  (${group})`,
+                value: name,
+            })),
+        ),
         hint: "space to select, enter to confirm",
     });
 
@@ -45,7 +51,7 @@ async function add(names, options) {
     let selected = names;
 
     if (options.all) {
-        selected = Object.keys(index.components ?? {});
+        selected = allNames(index);
     } else if (selected.length === 0) {
         selected = await pickComponents(index);
     }

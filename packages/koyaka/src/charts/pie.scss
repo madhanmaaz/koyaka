@@ -1,0 +1,73 @@
+@use "../abstracts/variables" as vars;
+
+.chart {
+    --chart-gap: var(--bg-100, Canvas);
+}
+
+.chart-slice {
+    outline: none;
+    cursor: default;
+    transition:
+        transform 0.15s ease,
+        opacity 0.15s ease;
+
+    &.active {
+        transform: translate(var(--chart-dx), var(--chart-dy));
+    }
+
+    &:focus-visible .chart-sector {
+        stroke: vars.$theme-fg-alt;
+        stroke-width: vars.$outline-width;
+    }
+}
+
+.chart-sector {
+    fill: var(--chart-fill, var(--chart-color));
+    stroke: var(--chart-gap);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+}
+
+// the other slices step back while one is hovered
+.chart-svg.has-active .chart-slice:not(.active) {
+    opacity: 0.55;
+}
+
+.chart-slice-label {
+    fill: var(--chart-label, var(--chart-color-fg, #fff));
+    pointer-events: none;
+}
+
+.chart-center {
+    pointer-events: none;
+}
+
+.chart-center-value {
+    fill: vars.$theme-fg;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.chart-center-label {
+    fill: vars.$theme-fg-alt;
+    font-size: 0.75rem;
+}
+
+// ─── Animation ────────────────────────────────────────────────────────────────
+
+.chart-svg.animate .chart-slice {
+    animation: chart-pop-in var(--chart-duration) var(--chart-ease) backwards;
+}
+
+@keyframes chart-pop-in {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chart-svg.animate .chart-slice {
+        animation: none;
+    }
+}

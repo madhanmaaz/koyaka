@@ -33,8 +33,11 @@ async function main() {
 
     const buildOptions = {
         ...baseBuildOptions,
-        entryPoints: [path.join(sourceDir, "index.esm.js")],
-        outfile: path.join(distDir, "koyaka.js"),
+        entryPoints: {
+            koyaka: path.join(sourceDir, "koyaka.esm.js"),
+            charts: path.join(sourceDir, "charts.esm.js"),
+        },
+        outdir: distDir,
         bundle: true,
     };
 

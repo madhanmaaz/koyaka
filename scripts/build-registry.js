@@ -8,7 +8,7 @@ const registryRoot = path.join(__dirname, "../registry");
 const check = process.argv.includes("--check");
 
 // folders that hold installable items; helpers, hooks and shared are pulled in by imports
-const GROUPS = ["components", "blocks"];
+const GROUPS = ["components", "charts"];
 
 // packages every item needs; `koyaka init` checks these
 const FRAMEWORK_DEPENDENCIES = {

@@ -105,10 +105,8 @@ const KoyakaAPI = {
     stopObservingRemovals,
 };
 
-const Koyaka = Object.freeze(KoyakaAPI);
-
 if (typeof window !== "undefined") {
-    window.Koyaka = Koyaka;
+    window.Koyaka = KoyakaAPI;
 }
 
-export default Koyaka;
+export default KoyakaAPI;

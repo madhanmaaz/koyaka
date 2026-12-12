@@ -39,8 +39,12 @@ function getFile(framework, file) {
 const lookup = (map, name) =>
     map && Object.hasOwn(map, name) ? map[name] : undefined;
 
-const findItem = (index, name) =>
-    lookup(index.components, name) ?? lookup(index.blocks, name);
+const findItem = (index, name) => {
+    for (const group of Object.keys(index)) {
+        const item = lookup(index[group], name);
+        if (item) return item;
+    }
+};
 
 // returns the requested items as { name, files, dependencies }
 function resolveItems(index, names) {

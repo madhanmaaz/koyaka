@@ -1,0 +1,75 @@
+@use "../abstracts/variables" as vars;
+
+.chart {
+    --chart-stroke-width: 2px;
+    --chart-area-opacity: 0.18;
+}
+
+.chart-ring {
+    fill: none;
+}
+
+.chart-spoke.active {
+    stroke: vars.$theme-fg-alt;
+}
+
+.chart-radar-area {
+    fill: var(--chart-fill, var(--chart-color));
+    fill-opacity: var(--chart-area-opacity);
+    stroke: none;
+}
+
+.chart-radar-line {
+    fill: none;
+    stroke: var(--chart-fill, var(--chart-color));
+    stroke-width: var(--chart-stroke-width);
+    stroke-linejoin: round;
+}
+
+.chart-radar-point {
+    fill: vars.$theme-bg-300;
+    stroke: var(--chart-fill, var(--chart-color));
+    stroke-width: var(--chart-stroke-width);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.15s ease;
+
+    &.active {
+        transform: scale(1.35);
+        fill: var(--chart-fill, var(--chart-color));
+    }
+}
+
+// the dots only show for the hovered axis
+.chart-svg.no-points .chart-radar-point:not(.active) {
+    opacity: 0;
+}
+
+// ─── Animation ────────────────────────────────────────────────────────────────
+
+.chart-svg.animate {
+    .chart-series {
+        animation: chart-radar-in var(--chart-duration) var(--chart-ease)
+            backwards;
+    }
+
+    .chart-radar-point {
+        animation: chart-fade 0.3s ease backwards;
+    }
+}
+
+@keyframes chart-radar-in {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chart-svg.animate {
+        .chart-series,
+        .chart-radar-point {
+            animation: none;
+        }
+    }
+}

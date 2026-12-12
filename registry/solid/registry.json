@@ -1,6 +1,6 @@
 {
     "framework": "solid",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "dependencies": [
         "solid-js"
     ],
@@ -477,5 +477,38 @@
             ]
         }
     },
-    "blocks": {}
+    "charts": {
+        "bar": {
+            "files": [
+                "charts/bar.tsx",
+                "helpers/chart-utils.ts",
+                "shared/chart-parts.tsx"
+            ],
+            "dependencies": []
+        },
+        "line": {
+            "files": [
+                "charts/line.tsx",
+                "helpers/chart-utils.ts",
+                "shared/chart-parts.tsx"
+            ],
+            "dependencies": []
+        },
+        "pie": {
+            "files": [
+                "charts/pie.tsx",
+                "helpers/chart-utils.ts",
+                "shared/chart-parts.tsx"
+            ],
+            "dependencies": []
+        },
+        "radar": {
+            "files": [
+                "charts/radar.tsx",
+                "helpers/chart-utils.ts",
+                "shared/chart-parts.tsx"
+            ],
+            "dependencies": []
+        }
+    }
 }

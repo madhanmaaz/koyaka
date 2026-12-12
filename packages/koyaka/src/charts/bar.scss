@@ -1,0 +1,45 @@
+.chart-bar {
+    // a gradient sets --chart-fill, anything else paints with --chart-color
+    fill: var(--chart-fill, var(--chart-color));
+}
+
+// ─── Animation ────────────────────────────────────────────────────────────────
+
+.chart-svg.animate {
+    .chart-bar {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation: chart-grow-y var(--chart-duration) var(--chart-ease) both;
+
+        &.negative {
+            transform-origin: 50% 0;
+        }
+    }
+
+    &.horizontal .chart-bar {
+        transform-origin: 0 50%;
+        animation-name: chart-grow-x;
+
+        &.negative {
+            transform-origin: 100% 50%;
+        }
+    }
+}
+
+@keyframes chart-grow-y {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes chart-grow-x {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chart-svg.animate .chart-bar {
+        animation: none;
+    }
+}

@@ -5,7 +5,7 @@ const CONFIG_FILE = "koyaka.json";
 const FRAMEWORKS = ["solid"];
 const DEFAULT_FRAMEWORK = "solid";
 const DEFAULT_DIR = "src/koyaka";
-const REGISTRY_GROUPS = ["components", "blocks"];
+const REGISTRY_GROUPS = ["components", "charts"];
 
 module.exports = {
     REGISTRY_URL,
